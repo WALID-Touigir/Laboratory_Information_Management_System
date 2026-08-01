@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../LIMS_Application/LIMS_Application.csproj" Id="8a775262-f76c-4312-b2a8-56cd250c1ba9" />
+  <Project Path="../LIMS_Domain/LIMS_Domain.csproj" Id="31307ef1-8869-4c24-be27-93c497a93af7" />
+  <Project Path="../LIMS_Infrastructure/LIMS_Infrastructure.csproj" Id="1e3ff774-dfbf-448d-9978-5d0aa443b4ca" />
+  <Project Path="LIMS_API/LIMS_API.csproj" />
+</Solution>

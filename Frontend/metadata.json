@@ -1,0 +1,6 @@
+{
+  "name": "LIMS Enterprise",
+  "description": "Laboratory Information Management System featuring high-fidelity dashboards for Lab Requesters, Analysts, and System Administrators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
