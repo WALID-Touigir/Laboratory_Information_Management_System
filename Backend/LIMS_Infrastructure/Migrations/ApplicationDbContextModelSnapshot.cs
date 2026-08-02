@@ -393,6 +393,39 @@ namespace LIMS_Infrastructure.Migrations
                     b.ToTable("ProductPhases", (string)null);
                 });
 
+            modelBuilder.Entity("LIMS_Domain.Entities.Security.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsValid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
             modelBuilder.Entity("LIMS_Domain.Entities.Security.User", b =>
                 {
                     b.Property<int>("Id")
@@ -579,6 +612,17 @@ namespace LIMS_Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("LIMS_Domain.Entities.Security.RefreshToken", b =>
+                {
+                    b.HasOne("LIMS_Domain.Entities.Security.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("LIMS_Domain.Entities.Security.User", b =>
                 {
                     b.HasOne("LIMS_Domain.Entities.Laboratory", "Laboratory")
@@ -642,6 +686,8 @@ namespace LIMS_Infrastructure.Migrations
             modelBuilder.Entity("LIMS_Domain.Entities.Security.User", b =>
                 {
                     b.Navigation("CreatedSampleRequests");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("UpdatedSampleRequests");
                 });

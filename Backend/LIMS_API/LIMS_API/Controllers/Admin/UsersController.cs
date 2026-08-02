@@ -1,6 +1,9 @@
 ﻿using LIMS_API.Controllers.Authentication;
 using LIMS_API.Controllers.Authentication.DTO;
+using LIMS_Application.Users.DTOs;
+using LIMS_Application.Users.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using static LIMS_Domain.Common.Result;
 
 namespace LIMS_API.Controllers.Admin
 {
@@ -8,101 +11,77 @@ namespace LIMS_API.Controllers.Admin
     [Route("api/admin/users")]
     public class UsersController : ControllerBase
     {
-        private static readonly List<UserDto> Users =
-        [
-            new UserDto
-            {
-                Id = "1",
-                FullName = "Administrator",
-                Email = "admin@lims.com",
-                Role = enRoles.enRole.Administrator,
-                Title = "Expert Manager",
-                Department = "Quality Assurance",
-                IsActive = true
-            },
-            new UserDto
-            {
-                Id = "2",
-                FullName = "Laboratory Analyst",
-                Email = "analyst@lims.com",
-                Role = enRoles.enRole.Laboratory,
-                Title = "Senior Analyst",
-                Department = "Chemistry",
-                IsActive = true
-            },
-            new UserDto
-            {
-                Id = "3",
-                FullName = "Requester User",
-                Email = "requester@lims.com",
-                Role = enRoles.enRole.Requester,
-                Title = "Production Engineer",
-                Department = "Production",
-                IsActive = true
-            }
-        ];
+        List<UserDto> Users = new List<UserDto>();
+        private readonly IUserService _userService;
+        public UsersController(IUserService userService) 
+        {
+            _userService = userService;
+        }
+
 
         // GET api/admin/users
         [HttpGet]
-        public ActionResult<IEnumerable<UserDto>> GetAll()
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetAll()
         {
-            return Ok(Users);
+
+            return Ok(_userService.GetAll());
         }
 
 
 
         [HttpPost]
-        public ActionResult<UserDto> Create(CreateUserRequest request)
+        public async Task<ActionResult<UserDto>> Create(CreateUserDto request)  //CreateUserRequest
         {
-            var user = new UserDto
+            var result = await _userService.Create(request);
+
+            if (result.IsFailure)
             {
-                Id = "requester-1", //Guid.NewGuid().ToString(),
-                FullName = request.FullName,
-                Email = request.Email,
-                Role = request.Role,
-                Title = request.Title,
-                Department = request.Department,
-                IsActive = request.IsActive
-            };
+                if (result.Reason == FailedReasonEnum.Validation)
+                    return BadRequest();
 
-            Users.Add(user);
-
-            return CreatedAtAction(nameof(GetAll), new { id = user.Id }, user);
+                return Unauthorized();
+            }
+            return Ok(result.Value);
         }
 
 
 
         // PUT api/admin/users/{id}
         [HttpPut("{id}")]
-        public ActionResult<UserDto> Update(string id, [FromBody] UpdateUserRequest request)
+        public async Task<ActionResult<UserDto>> Update(string id, [FromBody] UpdateUserDto request) //UpdateUserRequest
         {
-            var user = Users.FirstOrDefault(x => x.Id == id);
+            if(id != request.PublicId)
+            {
+                return BadRequest("The provided ID does not match the route ID.");
+            }
 
-            if (user == null)
-                return NotFound();
+            var result = await _userService.Update(request);
 
-            user.FullName = request.FullName;
-            user.Email = request.Email;
-            user.Role = request.Role;
-            user.Title = request.Title;
-            user.Department = request.Department;
-            user.IsActive = request.IsActive;
+            if (result.IsFailure)
+            {
+                if (result.Reason == FailedReasonEnum.Validation)
+                    return BadRequest();
 
-            return Ok(user);
+                return Unauthorized();
+            }
+            return Ok(result.Value);
+
         }
 
 
         // DELETE api/admin/users/{id}
         [HttpDelete("{id}")]
-        public IActionResult Delete(string id)
+        public async Task<IActionResult> Delete(string id)
         {
-            var user = Users.FirstOrDefault(x => x.Id == id);
+            var result = await _userService.Delete(id);
 
-            if (user == null)
-                return NotFound();
+            if(result.IsFailure)
+            {
+                if (result.Reason == FailedReasonEnum.NotFound)
+                    return NotFound();
 
-            Users.Remove(user);
-
+                return BadRequest();
+            }
             return NoContent();
         }
     }

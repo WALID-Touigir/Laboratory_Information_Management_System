@@ -28,7 +28,7 @@ public class Result
     {
         None,
         Validation,
-        UnAuthorized,
+        Unauthorized,
         DbRestriction,
         NotFound,
         BusinnessLogic,

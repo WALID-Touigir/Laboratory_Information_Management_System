@@ -251,7 +251,7 @@ public class CompletedAnalysesController : ControllerBase
                 .Name,
 
             AnalystName = MockDatabase.Users
-                .First(x => x.Id == sample.UpdatedBy)
+                .First(x => x.PublicId == sample.UpdatedBy)
                 .FullName,
 
             Status = sample.Status,

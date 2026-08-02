@@ -67,7 +67,7 @@ public class Product : AuditableEntity
         if (Id <= 0 || !string.IsNullOrEmpty(this.Name))
             return Result.Success("Product Deleted Successfully.");
             
-         return Result.Failure("Cannot Delete Product.",Result.FailedReasonEnum.UnAuthorized);
+         return Result.Failure("Cannot Delete Product.",Result.FailedReasonEnum.Unauthorized);
     
     }
 

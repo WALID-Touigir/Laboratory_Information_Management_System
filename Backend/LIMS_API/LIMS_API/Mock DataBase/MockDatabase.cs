@@ -4,7 +4,10 @@ using LIMS_API.Controllers.Authentication.DTO;
 using LIMS_API.Controllers.Laboratory.DTOs;
 using LIMS_API.Controllers.Requester.Requester_DTOs;
 using LIMS_API.Controllers.Requester_DTOs;
+using LIMS_Application.Authentication.DTOs;
+using LIMS_Application.Users.DTOs;
 using static LIMS_API.Enums.SampleRequestEnums;
+using static LIMS_Domain.Enums.Enums;
 
 namespace LIMS_API.Infrastructure;
 
@@ -312,7 +315,7 @@ public static class MockDatabase
     }
 };
 
-    public static List<RefreshToken> RefreshTokenTable = new();
+    public static List<RefreshTokens> RefreshTokenTable = new();
     public static List<UserCredentails> UsersCredentails = new()
     {
         new UserCredentails
@@ -328,10 +331,10 @@ public static class MockDatabase
     {
         new UserDto
                 {
-                    Id = "1",
+                    PublicId = "1",
                     FullName = "Administrator TG",
                     Email = "admin@lims.com",
-                    Role = enRoles.enRole.Administrator,
+                    Role = enUserRole.Administrator,
                     Title = "Expert Manager",
                     Department = "Quality Assurance",
                     IsActive = true

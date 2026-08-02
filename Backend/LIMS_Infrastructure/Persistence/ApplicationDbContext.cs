@@ -17,6 +17,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<User> Users { get; set; }
 
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
+
     public DbSet<Product> Products { get; set; }
 
     public DbSet<ProductPhase> ProductPhases { get; set; }

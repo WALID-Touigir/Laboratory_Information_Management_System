@@ -1,10 +1,16 @@
 using System.Net;
 using System.Security.Claims;
+using Azure.Core;
 using LIMS_API.Controllers.Authentication.DTO;
 using LIMS_API.Controllers.Authentication.Infrastructure;
 using LIMS_API.Infrastructure;
+using LIMS_Application.Authentication.DTOs;
+using LIMS_Application.Users.DTOs;
+using LIMS_Application.Users.Interfaces;
+using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static LIMS_Domain.Enums.Enums;
 
 namespace LIMS_API.Controllers.Authentication
 {
@@ -14,10 +20,12 @@ namespace LIMS_API.Controllers.Authentication
     {
 
         private readonly JwtTokenGenerator _jwt;
+        private readonly IUserService _userService;
 
-        public AuthController(JwtTokenGenerator jwt)
+        public AuthController(JwtTokenGenerator jwt, IUserService userService)
         {
             _jwt = jwt;
+            _userService = userService;
         }
 
         [HttpPost("login")]
@@ -46,7 +54,7 @@ namespace LIMS_API.Controllers.Authentication
             }
 
             // Load user profile
-            var user = MockDatabase.Users.FirstOrDefault(u => u.Id == credentials.Id);
+            var user = MockDatabase.Users.FirstOrDefault(u => u.PublicId == credentials.Id);
 
             if (user == null)
             {
@@ -58,7 +66,7 @@ namespace LIMS_API.Controllers.Authentication
             var refreshToken = _jwt.GenerateRefreshToken();
 
             // cancel previous Tokens
-            var aciveTokens = MockDatabase.RefreshTokenTable.Where(x => x.UserId == user.Id && x.IsValid);
+            var aciveTokens = MockDatabase.RefreshTokenTable.Where(x => x.UserId == user.PublicId && x.IsValid);
 
             foreach (var token in aciveTokens)
             {
@@ -67,9 +75,9 @@ namespace LIMS_API.Controllers.Authentication
             }
 
             // Save refresh token
-            MockDatabase.RefreshTokenTable.Add(new RefreshToken
+            MockDatabase.RefreshTokenTable.Add(new RefreshTokens
             {
-                UserId = user.Id,
+                UserId = user.PublicId,
                 Token = refreshToken,
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_jwt.Settings.RefreshTokenExpiryMinutes),
@@ -138,7 +146,7 @@ namespace LIMS_API.Controllers.Authentication
             }
 
             // Load user profile
-            var user = MockDatabase.Users.FirstOrDefault(u => u.Id == storedToken.UserId);
+            var user = MockDatabase.Users.FirstOrDefault(u => u.PublicId == storedToken.UserId);
 
             if (user == null)
             {
@@ -149,9 +157,9 @@ namespace LIMS_API.Controllers.Authentication
             var RefreshToken = _jwt.GenerateRefreshToken();
 
             // Save refresh token
-            MockDatabase.RefreshTokenTable.Add(new RefreshToken
+            MockDatabase.RefreshTokenTable.Add(new RefreshTokens
             {
-                UserId = user.Id,
+                UserId = user.PublicId,
                 Token = RefreshToken,
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_jwt.Settings.RefreshTokenExpiryMinutes),
@@ -168,47 +176,39 @@ namespace LIMS_API.Controllers.Authentication
         // GET: api/auth/me
         [HttpGet("me")]
         [Authorize]
-        public ActionResult<UserDto> Me()
+        public async Task<ActionResult<UserDto>> Me()
         {
-            var requesterId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (string.IsNullOrEmpty(requesterId))
-            {
-                return Unauthorized();
-            }
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var user = MockDatabase.Users.FirstOrDefault(u => u.Id == requesterId);
+            var result = await _userService.GetByPublicID(userId);
 
-            if (user == null)
-            {
-                return NotFound("No authenticated user found.");
-            }
+            if (result.IsFailure)
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
 
-            return Ok(user);
+            return Ok(result.Value);
         }
 
         [HttpPut("me")]
         [Authorize]
-        public ActionResult<UserDto> UpdateProfile(UpdateProfileRequest request)
+        public async Task<ActionResult<UserDto>> UpdateProfile(UpdateProfileRequest request)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var user = MockDatabase.Users.FirstOrDefault(x => x.Id == userId);
+            var result = await _userService.UpdateProfileAsync(userId, request);
 
-            if (user == null)
-                return NotFound();
+            if (result.IsFailure)
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
 
-            // Everyone can update their own name
-            user.FullName = request.FullName;
-
-            // Only administrators can update these fields
-            if (user.Role == enRoles.enRole.Administrator)
-            {
-                user.Email = request.Email;
-                user.Department = request.Department;
-            }
-
-            return Ok(user);
+            return Ok(result.Value);
         }
     }
 }

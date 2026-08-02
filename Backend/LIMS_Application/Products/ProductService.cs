@@ -69,7 +69,7 @@ public class ProductService : IProductService
             return Result.Failure(result.Error!,Result.FailedReasonEnum.Forbidden);
 
 
-        await _repository.DeleteAsync(product);
+        _repository.Delete(product);
 
         var DBresult = await _dbContext.SaveChangesAsync();
 
@@ -107,7 +107,7 @@ public class ProductService : IProductService
             return Result<Product>.Failure(result.Error!, FailedReasonEnum.BusinnessLogic);
 
 
-        await _repository.UpdateAsync(product);
+        _repository.Update(product);
 
         var DBresult = await _dbContext.SaveChangesAsync();
 

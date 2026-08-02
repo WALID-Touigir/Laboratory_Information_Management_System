@@ -1,8 +1,14 @@
 ﻿using LIMS_Application.Common.Interfaces;
+using LIMS_Application.Laboratories;
+using LIMS_Application.Laboratory;
+using LIMS_Application.Laboratory.Interfaces;
 using LIMS_Application.Products;
 using LIMS_Application.Products.Interfaces;
+using LIMS_Application.Users;
+using LIMS_Application.Users.Interfaces;
 using LIMS_Infrastructure.Persistence;
 using LIMS_Infrastructure.Persistence.Repositories;
+using LIMS_Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +26,12 @@ public static class DependencyInjection
 
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+        services.AddScoped<IUserService, UserService>();
+
+        services.AddScoped<ILaboratoryService, LaboratoryService>();
+        services.AddScoped<ILaboratoryRepository, LaboratoryRepository>();
+
 
         return services;
     }

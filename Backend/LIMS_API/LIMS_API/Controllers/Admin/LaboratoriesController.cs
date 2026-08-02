@@ -1,5 +1,6 @@
-﻿using LIMS_API.Controllers.Admin.DTOs;
-using LIMS_API.Infrastructure;
+﻿using LIMS_Application.Laboratory.DTOs;
+using LIMS_Application.Laboratory.Interfaces;
+using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
@@ -8,61 +9,100 @@ namespace LIMS_API.Controllers.Admin
     [Route("api/admin/laboratories")]
     public class LaboratoriesController : ControllerBase
     {
-        private static int _nextId = 1;
+        private readonly ILaboratoryService _laboratoryService;
+
+        public LaboratoriesController(ILaboratoryService laboratoryService)
+        {
+            _laboratoryService = laboratoryService;
+        }
 
         [HttpGet]
-        public ActionResult<IEnumerable<LaboratoryDto>> GetAll()
-            => Ok(MockDatabase.Laboratories);
-
-        [HttpGet("{id}")]
-        public ActionResult<LaboratoryDto> GetById(int id)
+        public async Task<ActionResult<IEnumerable<LaboratoryDto>>> GetAll()
         {
-            var lab = MockDatabase.Laboratories.FirstOrDefault(x => x.Id == id);
-            return lab == null ? NotFound() : Ok(lab);
+            var result = await _laboratoryService.GetAllAsync();
+
+            if (result.IsFailure)
+                return BadRequest(result.Error);
+
+            return Ok(result.Value);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<LaboratoryDto>> GetById(int id)
+        {
+            var result = await _laboratoryService.GetByIdAsync(id);
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpPost]
-        public ActionResult<LaboratoryDto> Create(CreateLaboratoryRequest request)
+        public async Task<ActionResult<LaboratoryDto>> Create(CreateLaboratoryRequest request)
         {
-            var lab = new LaboratoryDto
+            var result = await _laboratoryService.CreateAsync(request);
+
+            if (result.IsFailure)
             {
-                Id = _nextId++,
-                Name = request.Name,
-                Code = request.Code,
-                Description = request.Description,
-                IsActive = request.IsActive
-            };
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => Conflict(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
-            MockDatabase.Laboratories.Add(lab);
-
-            return CreatedAtAction(nameof(GetById), new { id = lab.Id }, lab);
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = result.Value!.Id },
+                result.Value);
         }
 
-        [HttpPut("{id}")]
-        public ActionResult<LaboratoryDto> Update(int id, UpdateLaboratoryRequest request)
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<LaboratoryDto>> Update(
+            int id,
+            UpdateLaboratoryRequest request)
         {
-            var lab = MockDatabase.Laboratories.FirstOrDefault(x => x.Id == id);
+            if (id != request.Id)
+                return BadRequest("The provided ID does not match the route ID.");
 
-            if (lab == null)
-                return NotFound();
+            var result = await _laboratoryService.UpdateAsync(request);
 
-            lab.Name = request.Name;
-            lab.Code = request.Code;
-            lab.Description = request.Description;
-            lab.IsActive = request.IsActive;
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => Conflict(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
-            return Ok(lab);
+            return Ok(result.Value);
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
         {
-            var lab = MockDatabase.Laboratories.FirstOrDefault(x => x.Id == id);
+            var result = await _laboratoryService.DeleteAsync(id);
 
-            if (lab == null)
-                return NotFound();
-
-            MockDatabase.Laboratories.Remove(lab);
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
             return NoContent();
         }

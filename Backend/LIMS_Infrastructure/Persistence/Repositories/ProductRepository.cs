@@ -47,11 +47,11 @@ public class ProductRepository : IProductRepository
     {
         await _context.Products.AddAsync(product);
     }
-    public async Task UpdateAsync(Product product)
+    public void Update(Product product)
     {
         _context.Products.Update(product);
     }
-    public async Task DeleteAsync(Product product)
+    public void Delete(Product product)
     {
         _context.Products.Remove(product);
     }
