@@ -87,12 +87,23 @@ public class ProductService : IProductService
         return await _repository.GetProductsCatalogAsync();
     }
 
-    public async Task<List<Product>> GetProductsAsync()
+    public async Task<List<ProductDto>> GetProductsAsync()
     {
         return await _repository.GetProductsAsync();
     }
 
+    private ProductDto ConvertToProductDto(Product product)
+    {
+        return new ProductDto
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Description = product.Description,
+            Code = product.Code,
+            Category = product.Category
+        };
 
+    }
     public async Task<Result<Product>> UpdateAsync(UpdateProductDto Updatedproduct)
     {
         Product product = await _repository.GetByIdAsync(Updatedproduct.Id);

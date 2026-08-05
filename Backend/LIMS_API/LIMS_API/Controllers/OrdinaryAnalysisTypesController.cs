@@ -1,5 +1,6 @@
-﻿using LIMS_API.Controllers.Admin.DTOs;
+﻿
 using LIMS_API.Infrastructure;
+using LIMS_Application.Analysis__Type.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers;
@@ -9,9 +10,9 @@ namespace LIMS_API.Controllers;
 public class OrdinaryAnalysisTypesController : ControllerBase
 {
     [HttpGet("names")]
-    public ActionResult<IEnumerable<AnalysisTypeDTO>> GetAllAnalysisName()
+    public ActionResult<IEnumerable<AnalysisTypeCatalogDto>> GetAllAnalysisName()
     {
-        var respond = MockDatabase.AnalysisTypes.Select(x => new AnalysisTypeDTO
+        var respond = MockDatabase.AnalysisTypes.Select(x => new AnalysisTypeCatalogDto
         {
             Id = x.Id,
             Name = x.Name

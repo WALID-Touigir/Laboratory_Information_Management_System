@@ -23,11 +23,20 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products.FindAsync(Id);
     }
-    public async Task<List<Product>> GetProductsAsync()
+    public async Task<List<ProductDto>> GetProductsAsync()
     {
-        return await _context.Products.AsNoTracking().ToListAsync();
+        return await _context.Products
+            .AsNoTracking()
+            .Select(product => new ProductDto
+            {
+                Id = product.Id,
+                Name = product.Name,
+                Description = product.Description,
+                Code = product.Code,
+                Category = product.Category
+            })
+            .ToListAsync();
     }
-
     public async Task<List<ListProductDto>> GetProductsCatalogAsync()
     {
         return await _context.Products.AsNoTracking()

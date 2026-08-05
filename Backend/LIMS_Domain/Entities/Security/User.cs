@@ -76,7 +76,7 @@ namespace LIMS_Domain.Entities.Security
             return Result<string>.Success(publicId);
         }
 
-        public static Result<User> Create(string FullName, int laboratoryId, string email, string passwordHash, bool isActive, enUserRole role, string title, string? department)
+        public static Result<User> Create(string FullName, int? laboratoryId, string email, string passwordHash, bool isActive, enUserRole role, string title, string? department)
         {
             var user = new User();
 
@@ -156,7 +156,7 @@ namespace LIMS_Domain.Entities.Security
         }
 
 
-        public Result<User> Update(string fullName, int laboratoryId, string email, string passwordHash, bool isActive, enUserRole role, string title, string? department)
+        public Result<User> Update(string fullName, int? laboratoryId, string email, string passwordHash, bool isActive, enUserRole role, string title, string? department)
         {
             LaboratoryId = laboratoryId;
 
@@ -215,7 +215,7 @@ namespace LIMS_Domain.Entities.Security
             if (fullName.Length > 50)
                 return Result.Failure("User name cannot exceed 100 characters.", FailedReasonEnum.Validation);
 
-            fullName = fullName.Trim();
+            FullName = fullName.Trim();
 
             return Result.Success();
         }

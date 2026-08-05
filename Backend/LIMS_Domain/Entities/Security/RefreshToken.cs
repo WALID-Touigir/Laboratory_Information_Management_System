@@ -7,7 +7,8 @@ namespace LIMS_Domain.Entities.Security
 {
     public class RefreshToken : BaseEntity
     {
-        public string PublicId { get; set; } = null!;
+
+        public int UserId { get; set; }
 
         public User User { get; set; } = null!;
 
@@ -17,6 +18,6 @@ namespace LIMS_Domain.Entities.Security
 
         public DateTime ExpiresAt { get; set; }
 
-        public bool IsValid { get; set; } = true;
+        public bool IsValid { get; set; }
     }
 }

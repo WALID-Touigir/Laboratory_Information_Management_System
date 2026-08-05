@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using LIMS_Application.Users.DTOs;
 using LIMS_Domain.Common;
+using LIMS_Domain.Entities.Security;
 
 namespace LIMS_Application.Users.Interfaces
 {

@@ -1,5 +1,6 @@
-﻿using LIMS_API.Controllers.Admin.DTOs;
-using LIMS_API.Infrastructure;
+﻿using LIMS_Application.Product__Phase.DTOs;
+using LIMS_Application.Product__Phase.Interfaces;
+using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
@@ -8,98 +9,120 @@ namespace LIMS_API.Controllers.Admin
     [Route("api/admin/phases")]
     public class ProductPhasesController : ControllerBase
     {
-      
-        private static int _nextId = 1;
+        private readonly IProductPhaseService _productPhaseService;
+
+        public ProductPhasesController(IProductPhaseService productPhaseService)
+        {
+            _productPhaseService = productPhaseService;
+        }
 
         // GET: api/admin/phases
         [HttpGet]
-        public ActionResult<IEnumerable<ProductPhaseDto>> GetAll()
+        public async Task<ActionResult<IEnumerable<ProductPhaseDto>>> GetAll()
         {
-            return Ok(MockDatabase.Phases);
+            var result = await _productPhaseService.GetAllAsync();
+
+            return Ok(result.Value);
         }
 
-        // GET: api/admin/phases/5
+        // GET: api/admin/phases/{id}
         [HttpGet("{id}")]
-        public ActionResult<ProductPhaseDto> GetById(int id)
+        public async Task<ActionResult<ProductPhaseDto>> GetById(int id)
         {
-            var phase = MockDatabase.Phases.FirstOrDefault(x => x.Id == id);
+            var result = await _productPhaseService.GetByIdAsync(id);
 
-            if (phase == null)
-                return NotFound();
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
-            return Ok(phase);
+            return Ok(result.Value);
         }
 
         // POST: api/admin/phases
         [HttpPost]
-        public ActionResult<ProductPhaseDto> Create(CreateProductPhaseRequest request)
+        public async Task<ActionResult<ProductPhaseDto>> Create(CreateProductPhaseRequest request)
         {
-            var phase = new ProductPhaseDto
-            {
-                Id = _nextId++,
-                ProductId = request.ProductId,
-                Name = request.Name,
-                Code = request.Code,
-                Description = request.Description,
-                AnalysisTypeIds = request.AnalysisTypeIds.ToList()
-            };
+            var result = await _productPhaseService.CreateAsync(request);
 
-            MockDatabase.Phases.Add(phase);
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
             return CreatedAtAction(
                 nameof(GetById),
-                new { id = phase.Id },
-                phase);
+                new { id = result.Value!.Id },
+                result.Value);
         }
 
-        // PUT: api/admin/phases/5
+        // PUT: api/admin/phases/{id}
         [HttpPut("{id}")]
-        public ActionResult<ProductPhaseDto> Update(
+        public async Task<ActionResult<ProductPhaseDto>> Update(
             int id,
             UpdateProductPhaseRequest request)
         {
-            var phase = MockDatabase.Phases.FirstOrDefault(x => x.Id == id);
+            var result = await _productPhaseService.UpdateAsync(id, request);
 
-            if (phase == null)
-                return NotFound();
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
-            phase.ProductId = request.ProductId;
-            phase.Name = request.Name;
-            phase.Code = request.Code;
-            phase.Description = request.Description;
-            phase.AnalysisTypeIds = request.AnalysisTypeIds.ToList();
-
-            return Ok(phase);
+            return Ok(result.Value);
         }
 
-        // DELETE: api/admin/phases/5
+        // DELETE: api/admin/phases/{id}
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var phase = MockDatabase.Phases.FirstOrDefault(x => x.Id == id);
+            var result = await _productPhaseService.DeleteAsync(id);
 
-            if (phase == null)
-                return NotFound();
-
-            MockDatabase.Phases.Remove(phase);
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.Forbidden => StatusCode(StatusCodes.Status403Forbidden, result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
             return NoContent();
         }
 
-
-
-        // GET api/products/{productId}/phases
+        // GET: api/products/{productId}/phases
         [HttpGet("/api/products/{productId}/phases")]
-        public ActionResult<IEnumerable<ProductPhaseDto>> GetByProduct(int productId)
+        public async Task<ActionResult<IEnumerable<ProductPhaseDto>>> GetByProduct(int productId)
         {
-            var phases = MockDatabase.Phases
-                .Where(x => x.ProductId == productId)
-                .ToList();
+            var result = await _productPhaseService.GetByProductAsync(productId);
 
-            return Ok(phases);
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+            return Ok(result.Value);
         }
-
-
-
     }
 }

@@ -1,6 +1,9 @@
 ﻿using LIMS_API.Controllers.Admin.DTOs;
 using LIMS_API.Controllers.Requester_DTOs;
 using LIMS_API.Infrastructure;
+using LIMS_Application.Collection__Point.DTOs;
+using LIMS_Application.Collection__Point.Interfaces;
+using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 using static LIMS_API.Enums.SampleRequestEnums;
 
@@ -10,15 +13,26 @@ namespace LIMS_API.Controllers.Requester
     [Route("api/admin/collection-points")]
     public class CollectionPointsController : ControllerBase
     {
-       
+
+        private readonly ICollectionPointService _collectionPointService;
+        public CollectionPointsController(ICollectionPointService collectionPointService)
+        {
+            _collectionPointService = collectionPointService;
+        }
+
         //====================================================
         // GET ALL
         //====================================================
 
         [HttpGet]
-        public ActionResult<IEnumerable<CollectionPointDto>> GetAll()
+        public async Task<ActionResult<IEnumerable<CollectionPointDto>>> GetAll()
         {
-            return Ok(MockDatabase.CollectionPoints);
+            var result = await _collectionPointService.GetAllAsync();
+
+            if(result.IsFailure)
+                return BadRequest(result.Value);
+            return Ok(result.Value);
+           
         }
 
         //====================================================
@@ -26,14 +40,21 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpGet("{id}")]
-        public ActionResult<CollectionPointDto> GetById(int id)
+        public async Task<ActionResult<CollectionPointDto>> GetById(int id)
         {
-            var item = MockDatabase.CollectionPoints.FirstOrDefault(x => x.Id == id);
 
-            if (item == null)
-                return NotFound();
+            var result = await _collectionPointService.GetByIdAsync(id);
 
-            return Ok(item);
+            if (result.IsFailure)
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+
+            return Ok(result.Value);
+
         }
 
         //====================================================
@@ -41,24 +62,20 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpPost]
-        public ActionResult<CollectionPointDto> Create(CreateCollectionPointRequest request)
+        public async Task<ActionResult<CollectionPointDto>> Create(CreateCollectionPointRequest request)
         {
-            var dto = new CollectionPointDto
-            {
-                Id = MockDatabase.CollectionPoints.Any()
-                    ? MockDatabase.CollectionPoints.Max(x => x.Id) + 1
-                    : 1,
 
-                Name = request.Name,
-                IsActive = request.IsActive
-            };
+            var result = await _collectionPointService.CreateAsync(request);
 
-            MockDatabase.CollectionPoints.Add(dto);
+            if (result.IsFailure)
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
+                    Result.FailedReasonEnum.DbRestriction => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = dto.Id },
-                dto);
+            return Ok(result.Value);
         }
 
         //====================================================
@@ -66,19 +83,20 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpPut("{id}")]
-        public ActionResult<CollectionPointDto> Update(
-            int id,
-            UpdateCollectionPointRequest request)
+        public async Task<ActionResult<CollectionPointDto>> Update(int id,UpdateCollectionPointRequest request)
         {
-            var item = MockDatabase.CollectionPoints.FirstOrDefault(x => x.Id == id);
 
-            if (item == null)
-                return NotFound();
+            var result = await _collectionPointService.UpdateAsync(id,request);
 
-            item.Name = request.Name;
-            item.IsActive = request.IsActive;
+            if (result.IsFailure)
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
 
-            return Ok(item);
+            return Ok(result.Value);
         }
 
         //====================================================
@@ -86,16 +104,19 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var item = MockDatabase.CollectionPoints.FirstOrDefault(x => x.Id == id);
+            var result = await _collectionPointService.DeleteAsync(id);
 
-            if (item == null)
-                return NotFound();
+            if (result.IsFailure)
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
 
-            MockDatabase.CollectionPoints.Remove(item);
-
-            return NoContent();
+            return Ok(result.IsSuccess);
         }
     }
 }

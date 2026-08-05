@@ -64,9 +64,10 @@ namespace LIMS_Application.Authentication
                 _repository.UpdateRefreshToken(token);
             }
 
+
             await _repository.AddRefreshTokenAsync(new RefreshToken
             {
-                PublicId = user.PublicId,
+                UserId = user.Id,
                 Token = refreshToken,
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_jwt.Settings().RefreshTokenExpiryMinutes),
@@ -141,7 +142,7 @@ namespace LIMS_Application.Authentication
                     Result.FailedReasonEnum.Unauthorized);
             }
 
-            var user = await _repository.GetByPublicIdAsync(storedToken.User.PublicId);
+            var user = await _repository.GetUserByIdAsync(storedToken.UserId);
 
             if (user == null)
             {
@@ -165,7 +166,8 @@ namespace LIMS_Application.Authentication
 
             await _repository.AddRefreshTokenAsync(new RefreshToken
             {
-                PublicId = user.PublicId,
+
+                UserId = user.Id,
                 Token = refreshToken,
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_jwt.Settings().RefreshTokenExpiryMinutes),
@@ -190,7 +192,7 @@ namespace LIMS_Application.Authentication
             {
                 PublicId = user.PublicId,
                 FullName = user.FullName,
-                LaboratoryId = user.LaboratoryId!.Value,
+                LaboratoryId = user.LaboratoryId,
                 Email = user.Email,
                 Role = user.Role,
                 IsActive = user.IsActive,

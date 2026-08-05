@@ -17,32 +17,7 @@ public class CompletedAnalysesController : ControllerBase
     [HttpGet("lookups")]
     public ActionResult<CompletedAnalysisLookupDto> GetLookups()
     {
-        return Ok(new CompletedAnalysisLookupDto
-        {
-            Products = MockDatabase.Products
-                .Select(x => new LookupItemDto
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                })
-                .ToList(),
-
-            AnalysisTypes = MockDatabase.AnalysisTypes
-                .Select(x => new LookupItemDto
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                })
-                .ToList(),
-
-            Laboratories = MockDatabase.Laboratories
-                .Select(x => new LookupItemDto
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                })
-                .ToList()
-        });
+        return Ok(new CompletedAnalysisLookupDto());
     }
 
     #endregion
@@ -177,9 +152,7 @@ public class CompletedAnalysesController : ControllerBase
                 ProductPhaseName = x.ProductPhaseName,
                 AnalysisTypeName = x.AnalysisTypeName,
                 CollectionPointName = x.CollectionPointName,
-                LaboratoryName = MockDatabase.Laboratories
-                    .First(l => l.Id == x.LaboratoryId)
-                    .Name,
+                LaboratoryName = "ll",
 
                 RequestDate = x.RequestDate,
 
@@ -246,9 +219,7 @@ public class CompletedAnalysesController : ControllerBase
 
             CollectionPointName = sample.CollectionPointName,
 
-            LaboratoryName = MockDatabase.Laboratories
-                .First(x => x.Id == sample.LaboratoryId)
-                .Name,
+            LaboratoryName = "",
 
             AnalystName = MockDatabase.Users
                 .First(x => x.PublicId == sample.UpdatedBy)

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using LIMS_Application.Common.Interfaces;
+﻿using LIMS_Application.Common.Interfaces;
 using LIMS_Application.Products.Interfaces;
 using LIMS_Application.Users.DTOs;
 using LIMS_Application.Users.Interfaces;
@@ -46,8 +42,8 @@ namespace LIMS_Application.Users
         public async Task<Result<UserDto>> Create(CreateUserDto user)
         {
             // verifying whether this email exists or no 
-            var result = await _repository.ExistsByEmailAsync(user.Email);
-            if (!result)
+
+            if (await _repository.ExistsByEmailAsync(user.Email))
                 return Result<UserDto>.Failure("This Email Already Exists.", Result.FailedReasonEnum.BusinnessLogic);
 
             var passwordHashed = _passwordHasher.Hash(user.Password);
@@ -74,7 +70,7 @@ namespace LIMS_Application.Users
             {
                 PublicId = User.PublicId,
                 FullName = User.FullName,
-                LaboratoryId = User.LaboratoryId.Value,
+                LaboratoryId = User.LaboratoryId,
                 Email = User.Email,
                 Role = User.Role,
                 IsActive = User.IsActive,

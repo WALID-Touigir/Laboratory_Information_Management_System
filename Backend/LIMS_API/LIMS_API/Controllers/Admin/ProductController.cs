@@ -24,6 +24,7 @@ namespace LIMS_API.Controllers.Admin
         public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
         {
             var productsList = await _productService.GetProductsAsync();
+
             return Ok(productsList);
         }
 
@@ -93,9 +94,9 @@ namespace LIMS_API.Controllers.Admin
 
         // GET api/products
         [HttpGet("/api/products")]
-        public ActionResult<IEnumerable<ListProductDto>> GetProductsForRequester()
+        public async Task<ActionResult<IEnumerable<ListProductDto>>> GetProductsForRequester()
         {
-            var products = _productService.GetProductsCatalogAsync();
+            var products = await _productService.GetProductsCatalogAsync();
             
             return Ok(products);
         }

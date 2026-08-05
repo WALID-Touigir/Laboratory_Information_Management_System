@@ -24,5 +24,74 @@ namespace LIMS_Domain.Entities
 
         public ICollection<SampleRequest> SampleRequests { get; set; }
             = new List<SampleRequest>();
+
+
+
+        private ProductPhase()
+        {
+        }
+
+        public static Result<ProductPhase> Create(
+            int productId,
+            string name,
+            string? description)
+        {
+            if (productId <= 0)
+            {
+                return Result<ProductPhase>.Failure(
+                    "Product is required.",
+                    Result.FailedReasonEnum.Validation);
+            }
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return Result<ProductPhase>.Failure(
+                    "Product Phase name is required.",
+                    Result.FailedReasonEnum.Validation);
+            }
+
+            var productPhase = new ProductPhase
+            {
+                ProductId = productId,
+                Name = name.Trim(),
+                Description = description?.Trim()
+            };
+
+            return Result<ProductPhase>.Success(productPhase);
+        }
+
+
+        public Result<ProductPhase> Update(
+            int productId,
+            string name,
+            string? description)
+        {
+            if (productId <= 0)
+            {
+                return Result<ProductPhase>.Failure(
+                    "Product is required.",
+                    Result.FailedReasonEnum.Validation);
+            }
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return Result<ProductPhase>.Failure(
+                    "Product Phase name is required.",
+                    Result.FailedReasonEnum.Validation);
+            }
+
+            ProductId = productId;
+            Name = name.Trim();
+            Description = description?.Trim();
+
+            return Result<ProductPhase>.Success(this);
+        }
+
+
+        public Result Delete()
+        {
+            return Result.Success();
+        }
+
     }
 }

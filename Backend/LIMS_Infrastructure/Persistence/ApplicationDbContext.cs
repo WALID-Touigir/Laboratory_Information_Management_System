@@ -38,6 +38,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<AnalysisResult> AnalysisResults { get; set; }
 
+    public DbSet<PhaseAnalysisType> PhaseAnalysisTypes { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

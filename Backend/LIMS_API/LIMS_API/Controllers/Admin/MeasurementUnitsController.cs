@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using LIMS_API.Controllers.Admin.DTOs;
+﻿using LIMS_API.Controllers.Admin.DTOs;
+using LIMS_Application.Measurement__Unit.DTOs;
+using LIMS_Application.Measurement__Unit.Interfaces;
+using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
 {
@@ -7,74 +10,76 @@ namespace LIMS_API.Controllers.Admin
     [Route("api/admin/measurement-units")]
     public class MeasurementUnitsController : ControllerBase
     {
-        private static readonly List<MeasurementUnitDto> Units = new()
+        private readonly IMeasurementUnitService _measurementUnitService;
+
+        public MeasurementUnitsController(IMeasurementUnitService measurementUnitService)
         {
-            new()
-            {
-                Id = 1,
-                Name = "Milligram",
-                Symbol = "mg",
-                Description = "Milligram unit"
-            }
-        };
+            _measurementUnitService = measurementUnitService;
+        }
 
         [HttpGet]
-        public ActionResult<IEnumerable<MeasurementUnitDto>> GetAll()
+        public async Task<ActionResult<IEnumerable<MeasurementUnitDto>>> GetAll()
         {
-            return Ok(Units);
+            var result = await _measurementUnitService.GetAll();
+
+            return Ok(result.Value);
         }
 
         [HttpGet("{id}")]
-        public ActionResult<MeasurementUnitDto> GetById(int id)
+        public async Task<ActionResult<MeasurementUnitDto>> GetById(int id)
         {
-            var unit = Units.FirstOrDefault(x => x.Id == id);
+            var result = await _measurementUnitService.GetById(id);
 
-            if (unit == null)
-                return NotFound();
+            if (result.IsFailure)
+            {
+                if (result.Reason == Result.FailedReasonEnum.NotFound)
+                    return NotFound();
 
-            return Ok(unit);
+                return BadRequest(result.Error);
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpPost]
-        public ActionResult<MeasurementUnitDto> Create(CreateMeasurementUnitRequest request)
+        public async Task<ActionResult<MeasurementUnitDto>> Create(CreateMeasurementUnitRequest request)
         {
-            var dto = new MeasurementUnitDto
-            {
-                Id = Units.Any() ? Units.Max(x => x.Id) + 1 : 1,
-                Name = request.Name,
-                Symbol = request.Symbol,
-                Description = request.Description
-            };
+            var result = await _measurementUnitService.Create(request);
 
-            Units.Add(dto);
+            if (result.IsSuccess)
+                return Ok(result.Value);
 
-            return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
+            return BadRequest(result.Error);
         }
 
         [HttpPut("{id}")]
-        public ActionResult<MeasurementUnitDto> Update(int id, UpdateMeasurementUnitRequest request)
+        public async Task<ActionResult<MeasurementUnitDto>> Update(int id, UpdateMeasurementUnitRequest request)
         {
-            var unit = Units.FirstOrDefault(x => x.Id == id);
+            var result = await _measurementUnitService.Update(id, request);
 
-            if (unit == null)
+            if (result.IsSuccess)
+                return Ok(result.Value);
+
+            if (result.Reason == Result.FailedReasonEnum.NotFound)
                 return NotFound();
 
-            unit.Name = request.Name;
-            unit.Symbol = request.Symbol;
-            unit.Description = request.Description;
-
-            return Ok(unit);
+            return BadRequest(result.Error);
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var unit = Units.FirstOrDefault(x => x.Id == id);
+            var result = await _measurementUnitService.Delete(id);
 
-            if (unit == null)
-                return NotFound();
-
-            Units.Remove(unit);
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                { 
+                    Result.FailedReasonEnum.NotFound => NotFound(),
+                    Result.FailedReasonEnum.Forbidden => StatusCode(StatusCodes.Status403Forbidden, result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
             return NoContent();
         }

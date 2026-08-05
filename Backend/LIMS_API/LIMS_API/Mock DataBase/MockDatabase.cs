@@ -1,10 +1,12 @@
 ﻿using LIMS_API.Controllers.Admin.DTOs;
-using LIMS_API.Controllers.Authentication;
-using LIMS_API.Controllers.Authentication.DTO;
 using LIMS_API.Controllers.Laboratory.DTOs;
 using LIMS_API.Controllers.Requester.Requester_DTOs;
 using LIMS_API.Controllers.Requester_DTOs;
+using LIMS_Application.Analysis__Parameter.DTOs;
+using LIMS_Application.Analysis__Type.DTOs;
 using LIMS_Application.Authentication.DTOs;
+using LIMS_Application.Collection__Point.DTOs;
+using LIMS_Application.Product__Phase.DTOs;
 using LIMS_Application.Users.DTOs;
 using static LIMS_API.Enums.SampleRequestEnums;
 using static LIMS_Domain.Enums.Enums;
@@ -13,57 +15,6 @@ namespace LIMS_API.Infrastructure;
 
 public static class MockDatabase
 {
-    public static readonly List<LaboratoryDto> Laboratories = new()
-{
-    new LaboratoryDto
-    {
-        Id = 1,
-        Name = "Microbiology Laboratory",
-        Code = "MICRO",
-        Description = "Performs microbiological analysis of raw materials and finished products.",
-        IsActive = true
-    },
-    new LaboratoryDto
-    {
-        Id = 2,
-        Name = "Chemistry Laboratory",
-        Code = "CHEM",
-        Description = "Conducts chemical composition and quality analysis.",
-        IsActive = true
-    },
-    new LaboratoryDto
-    {
-        Id = 3,
-        Name = "Physical Testing Laboratory",
-        Code = "PHYS",
-        Description = "Responsible for physical property testing and measurements.",
-        IsActive = true
-    },
-    new LaboratoryDto
-    {
-        Id = 4,
-        Name = "Quality Control Laboratory",
-        Code = "QC",
-        Description = "Ensures compliance with quality standards before product release.",
-        IsActive = true
-    },
-    new LaboratoryDto
-    {
-        Id = 5,
-        Name = "Research and Development Laboratory",
-        Code = "RND",
-        Description = "Develops and validates new analytical methods.",
-        IsActive = true
-    },
-    new LaboratoryDto
-    {
-        Id = 6,
-        Name = "Environmental Laboratory",
-        Code = "ENV",
-        Description = "Monitors environmental samples including water and air quality.",
-        IsActive = false
-    }
-};
 
     public static List<ReceiveSampleTableItemDto> ReceiveSamples = new()
 {
@@ -372,7 +323,6 @@ public static class MockDatabase
             Id = 1,
             ProductId = 1,
             Name = "Raw Material Inspection",
-            Code = "RAW",
             Description = "",
             AnalysisTypeIds = {1,2}
         },
@@ -382,36 +332,23 @@ public static class MockDatabase
             Id = 2,
             ProductId = 2,
             Name = "Processing",
-            Code = "PROC",
             Description = "",
             AnalysisTypeIds = {2}
         }
     };
 
-    public static List<AnalysisTypeDto> AnalysisTypes = new()
+    public static List<AnalysisTypeCatalogDto> AnalysisTypes = new()
     {
-        new()
-        {
-            Id = 1,
-            Name = "Microbiology",
-            Methodology = "Plate Count",
-            Description = "",
-            Unit = "cfu/g",
-            Target = "Complies",
-            PhaseIds = {1},
-            CreatedAt = DateTime.UtcNow
-        },
-
-        new()
+       new()
         {
             Id = 2,
             Name = "Heavy Metals",
-            Methodology = "ICP-MS",
-            Description = "",
-            Unit = "ppm",
-            Target = "Complies",
-            PhaseIds = {1,2},
-            CreatedAt = DateTime.UtcNow
+            //Methodology = "ICP-MS",
+            //Description = "",
+            //Unit = "ppm",
+            //Target = "Complies",
+            //PhaseIds = {1,2},
+            //CreatedAt = DateTime.UtcNow
         }
     };
 

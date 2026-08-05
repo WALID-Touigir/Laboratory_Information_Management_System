@@ -1,103 +1,220 @@
-﻿using LIMS_API.Controllers.Admin.DTOs;
-using LIMS_API.Infrastructure;
+﻿using LIMS_Application.Analysis__Type.DTOs;
+using LIMS_Application.AnalysisTypes.Interfaces;
+using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
-namespace LIMS_API.Controllers;
-
-[ApiController]
-[Route("api/admin/analysis-types")]
-public class AnalysisTypesController : ControllerBase
+namespace LIMS_API.Controllers.Admin
 {
-    [HttpGet("names")]
-    public ActionResult<IEnumerable<AnalysisTypeDTO>> GetAllAnalysisName()
+    [ApiController]
+    [Route("api/admin/analysis-types")]
+    public class AnalysisTypesController : ControllerBase
     {
-        var respond = MockDatabase.AnalysisTypes.Select(x => new AnalysisTypeDTO
+
+        private readonly IAnalysisTypeService _analysisTypeService;
+
+
+        public AnalysisTypesController(IAnalysisTypeService analysisTypeService)
         {
-            Id = x.Id,
-            Name = x.Name
-        });
+            _analysisTypeService = analysisTypeService;
+        }
 
-        return Ok(respond);
-    }
 
-    [HttpGet]
-    public ActionResult<IEnumerable<AnalysisTypeDto>> GetAll()
-    {
-        return Ok(MockDatabase.AnalysisTypes);
-    }
 
-    [HttpGet("{id}")]
-    public ActionResult<AnalysisTypeDto> GetById(int id)
-    {
-        var item = MockDatabase.AnalysisTypes.FirstOrDefault(x => x.Id == id);
-
-        if (item == null)
-            return NotFound();
-
-        return Ok(item);
-    }
-
-    [HttpPost]
-    public ActionResult<AnalysisTypeDto> Create(CreateAnalysisTypeRequest request)
-    {
-        var dto = new AnalysisTypeDto
+        // GET api/admin/analysis-types/names
+        [HttpGet("names")]
+        public async Task<ActionResult<IEnumerable<AnalysisTypeCatalogDto>>> GetAllAnalysisName()
         {
-            Id = MockDatabase.AnalysisTypes.Any() ? MockDatabase.AnalysisTypes.Max(x => x.Id) + 1 : 1,
-            Name = request.Name,
-            Methodology = request.Methodology ?? "Visual Inspection",
-            Description = request.Description,
-            Unit = request.Unit ?? "%",
-            Target = request.Target ?? "Complies",
-            PhaseIds = request.PhaseIds,
-            CreatedAt = DateTime.UtcNow
-        };
 
-        MockDatabase.AnalysisTypes.Add(dto);
+            var result = await _analysisTypeService.GetAllAnalysisCatalogAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound
+                        => NotFound(result.Error),
+
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+
+            return Ok(result.Value);
+        }
+
+
+
+
+        // GET api/admin/analysis-types
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetAll()
+        {
+
+            var result = await _analysisTypeService.GetAllAsync();
+
+
+            if (result.IsFailure)
+            {
+                return BadRequest(result.Error);
+            }
+
+
+            return Ok(result.Value);
+        }
+
+
+
+
+
+        // GET api/admin/analysis-types/{id}
+        [HttpGet("{id}")]
+        public async Task<ActionResult<AnalysisTypeDto>> GetById(int id)
+        {
+
+            var result = await _analysisTypeService.GetByIdAsync(id);
+
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound
+                        => NotFound(result.Error),
+
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+
+            return Ok(result.Value);
+        }
+
+
+
+
+
+        // POST api/admin/analysis-types
+        [HttpPost]
+        public async Task<ActionResult<AnalysisTypeDto>> Create(CreateAnalysisTypeRequest request)
+        {
+
+            var result = await _analysisTypeService.CreateAsync(request);
+
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.BusinnessLogic
+                        => Conflict(result.Error),
+
+                    Result.FailedReasonEnum.Validation
+                        => BadRequest(result.Error),
+
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = result.Value!.Id },
+                result.Value);
+        }
+
+
+
+
+
+        // PUT api/admin/analysis-types/{id}
+        [HttpPut("{id}")]
+        public async Task<ActionResult<AnalysisTypeDto>> Update(
+            int id,
+            UpdateAnalysisTypeRequest request)
+        {
+
+            var result = await _analysisTypeService.UpdateAsync(id, request);
+
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound
+                        => NotFound(result.Error),
+
+                    Result.FailedReasonEnum.Validation
+                        => BadRequest(result.Error),
+
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+
+            return Ok(result.Value);
+        }
+
+
+
+
+
+        // DELETE api/admin/analysis-types/{id}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+
+            var result = await _analysisTypeService.DeleteAsync(id);
+
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound
+                        => NotFound(result.Error),
+
+                    Result.FailedReasonEnum.Forbidden
+                        => StatusCode(
+                            StatusCodes.Status403Forbidden,
+                            result.Error),
+
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+
+            return NoContent();
+        }
+
+
+
+
+
+        // GET api/phases/{phaseId}/analysis-types
+        [HttpGet("/api/phases/{phaseId}/analysis-types")]
+        public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetByPhase(
+            int phaseId)
+        {
+
+            var result =
+                await _analysisTypeService.GetByPhaseAsync(phaseId);
+
+
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound
+                        => NotFound(result.Error),
+
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+
+            return Ok(result.Value);
+        }
     }
-
-    [HttpPut("{id}")]
-    public ActionResult<AnalysisTypeDto> Update(int id, UpdateAnalysisTypeRequest request)
-    {
-        var item = MockDatabase.AnalysisTypes.FirstOrDefault(x => x.Id == id);
-
-        if (item == null)
-            return NotFound();
-
-        item.Name = request.Name;
-        item.Methodology = request.Methodology ?? "Visual Inspection";
-        item.Description = request.Description;
-        item.Unit = request.Unit ?? "%";
-        item.Target = request.Target ?? "Complies";
-        item.PhaseIds = request.PhaseIds;
-
-        return Ok(item);
-    }
-
-    [HttpDelete("{id}")]
-    public IActionResult Delete(int id)
-    {
-        var item = MockDatabase.AnalysisTypes.FirstOrDefault(x => x.Id == id);
-
-        if (item == null)
-            return NotFound();
-
-        MockDatabase.AnalysisTypes.Remove(item);
-
-        return NoContent();
-    }
-    // GET api/phases/{phaseId}/analysis-types
-    [HttpGet("/api/phases/{phaseId}/analysis-types")]
-    public ActionResult<IEnumerable<AnalysisTypeDto>> GetByPhase(int phaseId)
-    {
-        var analyses = MockDatabase.AnalysisTypes
-            .Where(x => x.PhaseIds.Contains(phaseId))
-            .ToList();
-
-        return Ok(analyses);
-    }
-
-
-
 }

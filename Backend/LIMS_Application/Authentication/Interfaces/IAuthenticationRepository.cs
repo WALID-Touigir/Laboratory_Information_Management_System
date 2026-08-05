@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 using LIMS_Application.Authentication.DTOs;
+using LIMS_Application.Users.DTOs;
+using LIMS_Domain.Common;
 using LIMS_Domain.Entities.Security;
 
 namespace LIMS_Application.Authentication.Interfaces
@@ -11,6 +13,8 @@ namespace LIMS_Application.Authentication.Interfaces
         // ---------- Users ----------
 
         Task<User?> GetByEmailAsync(string email);
+        
+        Task<User> GetUserByIdAsync(int UserId);
 
         Task<User?> GetByPublicIdAsync(string publicId);
 
@@ -20,7 +24,7 @@ namespace LIMS_Application.Authentication.Interfaces
 
         Task<RefreshToken?> GetActiveRefreshTokenAsync(int Id);
 
-        Task<List<RefreshToken>> GetActiveRefreshTokensAsync(int Id);
+        Task<List<RefreshToken>> GetActiveRefreshTokensAsync(int UserId);
 
         Task AddRefreshTokenAsync(RefreshToken refreshToken);
 

@@ -1,7 +1,19 @@
-﻿using LIMS_Application.Common.Interfaces;
+﻿using LIMS_API.Controllers.Authentication.Infrastructure;
+using LIMS_Application.Analysis__Type;
+using LIMS_Application.Analysis__Type.Interfaces;
+using LIMS_Application.AnalysisTypes.Interfaces;
+using LIMS_Application.Authentication;
+using LIMS_Application.Authentication.Interfaces;
+using LIMS_Application.Collection__Point.Interfaces;
+using LIMS_Application.CollectionPoints;
+using LIMS_Application.Common.Interfaces;
 using LIMS_Application.Laboratories;
-using LIMS_Application.Laboratory;
 using LIMS_Application.Laboratory.Interfaces;
+using LIMS_Application.Measurement__Unit;
+using LIMS_Application.Measurement__Unit.Interfaces;
+using LIMS_Application.Phase__AnalysisType.Interfaces;
+using LIMS_Application.Product__Phase;
+using LIMS_Application.Product__Phase.Interfaces;
 using LIMS_Application.Products;
 using LIMS_Application.Products.Interfaces;
 using LIMS_Application.Users;
@@ -23,14 +35,38 @@ public static class DependencyInjection
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<IDatabaseContext, DatabaseContext>();
+        services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductService, ProductService>();
-        services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
-        services.AddScoped<IUserService, UserService>();
 
         services.AddScoped<ILaboratoryService, LaboratoryService>();
         services.AddScoped<ILaboratoryRepository, LaboratoryRepository>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IUserRepository, UserRepository>();
+
+
+        services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+        services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+        services.AddScoped<ICollectionPointService, CollectionPointService>();
+        services.AddScoped<ICollectionPointRepository, CollectionPointRepository>();
+
+        services.AddScoped<IMeasurementUnitService, MeasurementUnitService>();
+        services.AddScoped<IMeasurementUnitRepository, MeasurementUnitRepository>();
+
+        services.AddScoped<IAnalysisTypeService, AnalysisTypeService>();
+        services.AddScoped<IAnalysisTypeRepository, AnalysisTypeRepository>();
+
+        services.AddScoped<IProductPhaseService, ProductPhaseService>();
+        services.AddScoped<IProductPhaseRepository, ProductPhaseRepository>();
+
+        services.AddScoped<IPhaseAnalysisTypeRepository, PhaseAnalysisTypeRepository>();
+
+        
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+
 
 
         return services;

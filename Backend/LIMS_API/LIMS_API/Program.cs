@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
 //
 // JWT Settings
 //
@@ -19,10 +20,14 @@ builder.Services.Configure<JwtSettings>(
 //
 builder.Services.AddSingleton<JwtTokenGenerator>();
 
-//
+builder.Services.AddHttpContextAccessor();
+
 // Authentication
 //
 var jwt = builder.Configuration.GetSection("Jwt");
+
+
+
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

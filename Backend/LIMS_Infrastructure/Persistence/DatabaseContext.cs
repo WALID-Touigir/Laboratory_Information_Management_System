@@ -12,6 +12,13 @@ public class DatabaseContext : IDatabaseContext
         _context = context;
     }
 
+    public async Task<ITransaction> BeginTransactionAsync()
+    {
+        var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        return new EfTransaction(transaction);
+    }
     public async Task<Result> SaveChangesAsync()
     {
         var rows = await _context.SaveChangesAsync();

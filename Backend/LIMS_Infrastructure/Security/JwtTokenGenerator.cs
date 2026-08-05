@@ -22,6 +22,7 @@ namespace LIMS_API.Controllers.Authentication.Infrastructure
         public JwtTokenGenerator(IOptions<JwtSettings> settings)
         {
             _settings = settings.Value;
+            Console.WriteLine(_settings.Key);
         }
 
         public string Generate(UserDto user)

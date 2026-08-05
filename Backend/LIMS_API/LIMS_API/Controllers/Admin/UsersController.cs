@@ -11,7 +11,6 @@ namespace LIMS_API.Controllers.Admin
     [Route("api/admin/users")]
     public class UsersController : ControllerBase
     {
-        List<UserDto> Users = new List<UserDto>();
         private readonly IUserService _userService;
         public UsersController(IUserService userService) 
         {

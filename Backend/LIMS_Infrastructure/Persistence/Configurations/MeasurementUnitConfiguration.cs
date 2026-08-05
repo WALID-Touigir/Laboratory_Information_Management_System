@@ -18,6 +18,8 @@ public class MeasurementUnitConfiguration : IEntityTypeConfiguration<Measurement
             .IsRequired()
             .HasMaxLength(100);
 
+        builder.Property(x => x.Description)
+        .HasMaxLength(500);
 
         builder.Property(x => x.Symbol)
             .IsRequired()

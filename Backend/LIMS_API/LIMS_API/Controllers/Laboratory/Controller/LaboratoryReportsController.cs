@@ -19,31 +19,31 @@ namespace LIMS_API.Controllers.Laboratory.Controller
         [HttpGet("lookups")]
         public ActionResult<ReportsLookupsDto> GetLookups()
         {
-            return Ok(new ReportsLookupsDto
-            {
-                Products = MockDatabase.Products
-                .Select(x => new LookupDto
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                }).ToList(),
+            return Ok(new ReportsLookupsDto());
+            //{
+            //    Products = MockDatabase.Products
+            //    .Select(x => new LookupDto
+            //    {
+            //        Id = x.Id,
+            //        Name = x.Name
+            //    }).ToList(),
 
-                AnalysisTypes = MockDatabase.AnalysisTypes
-                .Select(x => new LookupDto
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                }).ToList(),
+            //    AnalysisTypes = MockDatabase.AnalysisTypes
+            //    .Select(x => new LookupDto
+            //    {
+            //        Id = x.Id,
+            //        Name = x.Name
+            //    }).ToList(),
 
-                Laboratories = MockDatabase.Laboratories
-                .Select(x => new LookupDto
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                }).ToList()
-                    });
-                }
-
+            //    Laboratories = MockDatabase.Laboratories
+            //    .Select(x => new LookupDto
+            //    {
+            //        Id = x.Id,
+            //        Name = x.Name
+            //    }).ToList()
+            //        });
+          }
+        
         #endregion
 
         #region GET Dashboard
@@ -316,9 +316,7 @@ namespace LIMS_API.Controllers.Laboratory.Controller
 
                 CollectionPointName = sample.CollectionPointName,
 
-                LaboratoryName = MockDatabase.Laboratories
-                    .First(x => x.Id == sample.LaboratoryId)
-                    .Name,
+                LaboratoryName ="",
 
                 AnalystName = MockDatabase.Users
                     .First(x => x.PublicId == sample.UpdatedBy)

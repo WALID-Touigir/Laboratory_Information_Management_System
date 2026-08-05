@@ -14,7 +14,7 @@ public interface IProductRepository
         void Delete(Product product);
         Task<Product> GetByIdAsync(int Id);
         Task<List<ListProductDto>> GetProductsCatalogAsync();
-        Task<List<Product>> GetProductsAsync();
+        Task<List<ProductDto>> GetProductsAsync();
     Task<bool> ExistsByCodeAsync(string code);
 
 }

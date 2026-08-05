@@ -9,7 +9,7 @@ namespace LIMS_Application.Authentication.DTOs
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
 
-        public string UserId { get; set; } = string.Empty;
+        public int UserId { get; set; } 
 
         public string Token { get; set; } = string.Empty;
 

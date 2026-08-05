@@ -1,4 +1,5 @@
 ﻿using LIMS_API.Controllers.Admin.DTOs;
+using LIMS_Application.Analysis__Parameter.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers;

@@ -30,9 +30,8 @@ namespace LIMS_Infrastructure.Persistence.Configurations
                 .HasDefaultValue(true);
 
             builder.HasOne(x => x.User)
-                .WithMany(x => x.RefreshTokens)
-                .HasForeignKey(x => x.Id)
-                .OnDelete(DeleteBehavior.Cascade);
+             .WithMany(x => x.RefreshTokens)
+             .HasForeignKey(x => x.UserId);
         }
     }
 }

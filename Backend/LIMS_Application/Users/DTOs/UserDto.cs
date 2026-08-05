@@ -9,7 +9,7 @@ namespace LIMS_Application.Users.DTOs
     public class UserDto
     {
         public string PublicId { get; set; } = null!;
-        public int LaboratoryId { get; set; }
+        public int? LaboratoryId { get; set; }
         public string FullName { get; set; } = null!;
         public string Email { get; set; } = null!;
         public enUserRole Role { get; set; }

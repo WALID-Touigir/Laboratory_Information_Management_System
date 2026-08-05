@@ -28,8 +28,11 @@ namespace LIMS_Infrastructure.Persistence.Repositories
 
         public async Task<User?> GetByPublicIdAsync(string publicId)
         {
-            return await _context.Users
-                .FirstOrDefaultAsync(x => x.PublicId == publicId);
+            return await _context.Users.FirstOrDefaultAsync(x => x.PublicId == publicId);
+        }
+        public async Task<User?> GetUserByIdAsync(int Id)
+        {
+            return await _context.Users.FirstOrDefaultAsync(x => x.Id == Id);
         }
 
         // -----------------------------
@@ -41,11 +44,11 @@ namespace LIMS_Infrastructure.Persistence.Repositories
             return await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == token);
         }
 
-        public async Task<RefreshToken?> GetActiveRefreshTokenAsync(int Id)
+        public async Task<RefreshToken?> GetActiveRefreshTokenAsync(int UserId)
         {
             return await _context.RefreshTokens
                 .FirstOrDefaultAsync(x =>
-                    x.Id == Id &&
+                    x.UserId == UserId &&
                     x.IsValid);
         }
 

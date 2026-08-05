@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using LIMS_API.Controllers.Admin.DTOs;
+using LIMS_Application.Equipments.DTOs;
 
 namespace LIMS_API.Controllers.Admin
 {
