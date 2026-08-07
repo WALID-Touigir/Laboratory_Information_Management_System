@@ -104,12 +104,12 @@ public class ProductService : IProductService
         };
 
     }
-    public async Task<Result<Product>> UpdateAsync(UpdateProductDto Updatedproduct)
+    public async Task<Result<Product>> UpdateAsync(int Id, UpdateProductDto Updatedproduct)
     {
-        Product product = await _repository.GetByIdAsync(Updatedproduct.Id);
+        Product product = await _repository.GetByIdAsync(Id);
 
         if(product == null)
-            return Result<Product>.Failure($"No product exist with ID = {Updatedproduct.Id}.", FailedReasonEnum.NotFound);
+            return Result<Product>.Failure($"No product exist with ID = {Id}.", FailedReasonEnum.NotFound);
 
 
         var result = product.Update(Updatedproduct.Name, Updatedproduct.Description);

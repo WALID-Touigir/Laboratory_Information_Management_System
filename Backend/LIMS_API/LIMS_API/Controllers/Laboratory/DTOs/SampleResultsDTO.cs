@@ -1,4 +1,5 @@
-﻿using static LIMS_API.Enums.SampleRequestEnums;
+﻿using LIMS_Application.Common.DTOs;
+using static LIMS_Domain.Enums.Enums;
 
 namespace LIMS_API.Controllers.Laboratory.DTOs
 {
@@ -12,7 +13,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public int? ProductId { get; set; }
 
-        public RequestPriority? Priority { get; set; }
+        public enRequestPriority? Priority { get; set; }
     }
 
     public class EnterResultsQueueResponseDto
@@ -32,7 +33,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public string AnalysisTypeName { get; set; } = string.Empty;
 
-        public RequestPriority Priority { get; set; }
+        public enRequestPriority Priority { get; set; }
 
         public DateTime RequestDate { get; set; }
     }
@@ -57,7 +58,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public string CollectionPointName { get; set; } = string.Empty;
 
-        public RequestPriority Priority { get; set; }
+        public enRequestPriority Priority { get; set; }
 
         public DateTime RequestDate { get; set; }
     }

@@ -15,8 +15,6 @@ namespace LIMS_Application.Authentication.Interfaces
 
         Task<Result<RefreshTokenResponse>> RefreshTokenAsync(RefreshTokenRequest request);
 
-        Task<Result<UserDto>> GetCurrentUserAsync(string publicId);
-
     }
 }
 

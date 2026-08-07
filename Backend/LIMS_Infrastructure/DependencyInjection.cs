@@ -1,4 +1,6 @@
 ﻿using LIMS_API.Controllers.Authentication.Infrastructure;
+using LIMS_Application.Analysis__Parameter;
+using LIMS_Application.Analysis__Parameter.Interfaces;
 using LIMS_Application.Analysis__Type;
 using LIMS_Application.Analysis__Type.Interfaces;
 using LIMS_Application.AnalysisTypes.Interfaces;
@@ -7,6 +9,8 @@ using LIMS_Application.Authentication.Interfaces;
 using LIMS_Application.Collection__Point.Interfaces;
 using LIMS_Application.CollectionPoints;
 using LIMS_Application.Common.Interfaces;
+using LIMS_Application.Dashboard;
+using LIMS_Application.Dashboard.Interfaces;
 using LIMS_Application.Laboratories;
 using LIMS_Application.Laboratory.Interfaces;
 using LIMS_Application.Measurement__Unit;
@@ -16,6 +20,9 @@ using LIMS_Application.Product__Phase;
 using LIMS_Application.Product__Phase.Interfaces;
 using LIMS_Application.Products;
 using LIMS_Application.Products.Interfaces;
+using LIMS_Application.Sample__Request;
+using LIMS_Application.Sample__Request.Interfaces;
+using LIMS_Application.Sample__Requests.Interfaces;
 using LIMS_Application.Users;
 using LIMS_Application.Users.Interfaces;
 using LIMS_Infrastructure.Persistence;
@@ -62,10 +69,24 @@ public static class DependencyInjection
         services.AddScoped<IProductPhaseService, ProductPhaseService>();
         services.AddScoped<IProductPhaseRepository, ProductPhaseRepository>();
 
+        services.AddScoped<IAnalysisParameterService, AnalysisParameterService>();
+        services.AddScoped<IAnalysisParameterRepository, AnalysisParameterRepository>();
+
         services.AddScoped<IPhaseAnalysisTypeRepository, PhaseAnalysisTypeRepository>();
 
         
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+
+
+
+
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IDashboardRepository, DashboardRepository>();
+
+
+        services.AddScoped<ISampleRequestService, SampleRequestService>();
+        services.AddScoped<ISampleRequestRepository, SampleRequestRepository>();
 
 
 

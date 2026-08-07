@@ -13,7 +13,7 @@ namespace LIMS_Application.Products.Interfaces
         Task<Result<Product>> CreateAsync(CreateProductDto dto);
         Task<List<ListProductDto>> GetProductsCatalogAsync();
         Task<List<ProductDto>> GetProductsAsync();
-        Task<Result<Product>> UpdateAsync(UpdateProductDto dto);
+        Task<Result<Product>> UpdateAsync(int Id, UpdateProductDto dto);
         Task<Result> DeleteAsync(int Id);
     }
 }

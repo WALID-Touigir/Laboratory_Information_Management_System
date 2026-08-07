@@ -1,4 +1,5 @@
-﻿using LIMS_Application.Analysis__Type.DTOs;
+﻿
+using LIMS_Application.Analysis__Type.DTOs;
 using LIMS_Application.AnalysisTypes.Interfaces;
 using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
-    [Route("api/admin/analysis-types")]
     public class AnalysisTypesController : ControllerBase
     {
 
@@ -20,11 +20,10 @@ namespace LIMS_API.Controllers.Admin
 
 
 
-        // GET api/admin/analysis-types/names
-        [HttpGet("names")]
+
+        [HttpGet("api/analysis-types/names")]
         public async Task<ActionResult<IEnumerable<AnalysisTypeCatalogDto>>> GetAllAnalysisName()
         {
-
             var result = await _analysisTypeService.GetAllAnalysisCatalogAsync();
 
 
@@ -41,13 +40,12 @@ namespace LIMS_API.Controllers.Admin
 
 
             return Ok(result.Value);
+
         }
 
 
-
-
         // GET api/admin/analysis-types
-        [HttpGet]
+        [HttpGet("api/admin/analysis-types")]
         public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetAll()
         {
 
@@ -68,7 +66,7 @@ namespace LIMS_API.Controllers.Admin
 
 
         // GET api/admin/analysis-types/{id}
-        [HttpGet("{id}")]
+        [HttpGet("api/admin/analysis-types/{id}")]
         public async Task<ActionResult<AnalysisTypeDto>> GetById(int id)
         {
 
@@ -95,7 +93,7 @@ namespace LIMS_API.Controllers.Admin
 
 
         // POST api/admin/analysis-types
-        [HttpPost]
+        [HttpPost("api/admin/analysis-types")]
         public async Task<ActionResult<AnalysisTypeDto>> Create(CreateAnalysisTypeRequest request)
         {
 
@@ -128,7 +126,7 @@ namespace LIMS_API.Controllers.Admin
 
 
         // PUT api/admin/analysis-types/{id}
-        [HttpPut("{id}")]
+        [HttpPut("api/admin/analysis-types/{id}")]
         public async Task<ActionResult<AnalysisTypeDto>> Update(
             int id,
             UpdateAnalysisTypeRequest request)
@@ -160,7 +158,7 @@ namespace LIMS_API.Controllers.Admin
 
 
         // DELETE api/admin/analysis-types/{id}
-        [HttpDelete("{id}")]
+        [HttpDelete("api/admin/analysis-types/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
 
@@ -186,19 +184,17 @@ namespace LIMS_API.Controllers.Admin
 
             return NoContent();
         }
-
-
+        
+        
 
 
 
         // GET api/phases/{phaseId}/analysis-types
         [HttpGet("/api/phases/{phaseId}/analysis-types")]
-        public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetByPhase(
-            int phaseId)
+        public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetByPhase(int phaseId)
         {
 
-            var result =
-                await _analysisTypeService.GetByPhaseAsync(phaseId);
+            var result = await _analysisTypeService.GetByPhaseAsync(phaseId);
 
 
 

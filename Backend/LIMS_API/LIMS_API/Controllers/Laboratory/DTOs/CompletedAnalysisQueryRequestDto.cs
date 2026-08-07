@@ -1,4 +1,5 @@
-﻿using static LIMS_API.Enums.SampleRequestEnums;
+﻿using LIMS_Application.Common.DTOs;
+using static LIMS_Domain.Enums.Enums;
 
 namespace LIMS_API.Controllers.Laboratory.DTOs
 {
@@ -17,7 +18,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public int? LaboratoryId { get; set; }
 
-        public RequestStatus? Status { get; set; }
+        public enRequestStatus? Status { get; set; }
 
         public DateTime? FromDate { get; set; }
 
@@ -56,7 +57,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public string ProcessingTime { get; set; } = null!;
 
-        public RequestStatus Status { get; set; }
+        public enRequestStatus Status { get; set; }
     }
 
     public class CompletedAnalysisDetailsDto
@@ -75,7 +76,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public string AnalystName { get; set; } = string.Empty;
 
-        public RequestStatus Status { get; set; }
+        public enRequestStatus Status { get; set; }
 
         public DateTime RequestDate { get; set; }
 

@@ -13,7 +13,7 @@ namespace LIMS_Application.Analysis__Parameter.DTOs
 
         public int AnalysisTypeId { get; set; }
 
-        public string Unit { get; set; } = "%";
+        public string UnitSymbole { get; set; } = string.Empty;
 
         public decimal MinimumValue { get; set; }
 

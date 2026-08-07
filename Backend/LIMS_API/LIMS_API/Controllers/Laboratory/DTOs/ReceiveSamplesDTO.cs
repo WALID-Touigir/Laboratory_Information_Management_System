@@ -1,5 +1,7 @@
-﻿using LIMS_API.Controllers.Requester_DTOs;
-using static LIMS_API.Enums.SampleRequestEnums;
+﻿
+using LIMS_Application.Common.DTOs;
+using LIMS_Application.Sample__Requests.DTOs;
+using static LIMS_Domain.Enums.Enums;
 
 namespace LIMS_API.Controllers.Laboratory.DTOs
 {
@@ -12,7 +14,7 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
     public class ReceiveSampleActionRequestDto
     {
         // Receive or Reject
-        public RequestStatus Status { get; set; }
+        public enRequestStatus Status { get; set; }
         public string? Observation { get; set; }
     }
     public class SampleActionDTO : SampleRequestDto
@@ -72,11 +74,11 @@ namespace LIMS_API.Controllers.Laboratory.DTOs
 
         public string AnalysisTypeName { get; set; } = string.Empty;
 
-        public RequestPriority Priority { get; set; }
+        public enRequestPriority Priority { get; set; }
 
         public DateTime RequestDate { get; set; }
 
-        public RequestStatus Status { get; set; }
+        public enRequestStatus Status { get; set; }
     }
 
     public class ReceiveSamplesRequestDto

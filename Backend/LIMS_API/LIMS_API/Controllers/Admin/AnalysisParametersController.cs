@@ -1,91 +1,112 @@
-﻿using LIMS_API.Controllers.Admin.DTOs;
-using LIMS_Application.Analysis__Parameter.DTOs;
+﻿using LIMS_Application.Analysis__Parameter.DTOs;
+using LIMS_Application.Analysis__Parameter.Interfaces;
+using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
-namespace LIMS_API.Controllers;
-
-[ApiController]
-[Route("api/admin/analysis-parameters")]
-public class AnalysisParametersController : ControllerBase
+namespace LIMS_API.Controllers
 {
-    private static readonly List<AnalysisParameterDto> Parameters =
-    [
-        new AnalysisParameterDto
+    [ApiController]
+    [Route("api/admin/analysis-parameters")]
+    public class AnalysisParametersController : ControllerBase
+    {
+        private readonly IAnalysisParameterService _service;
+
+        public AnalysisParametersController(IAnalysisParameterService service)
         {
-            Id = 1,
-            Name = "Lead Trace",
-            AnalysisTypeId = 2,
-            Unit = "ppm",
-            MinimumValue = 0,
-            MaximumValue = 0.05m,
-            DisplayOrder = 1
+            _service = service;
         }
-    ];
 
-    [HttpGet]
-    public ActionResult<IEnumerable<AnalysisParameterDto>> GetAll()
-    {
-        return Ok(Parameters);
-    }
-
-    [HttpGet("{id}")]
-    public ActionResult<AnalysisParameterDto> GetById(int id)
-    {
-        var item = Parameters.FirstOrDefault(x => x.Id == id);
-
-        if (item == null)
-            return NotFound();
-
-        return Ok(item);
-    }
-
-    [HttpPost]
-    public ActionResult<AnalysisParameterDto> Create(CreateAnalysisParameterRequest request)
-    {
-        var dto = new AnalysisParameterDto
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<AnalysisParameterDto>>> GetAll()
         {
-            Id = Parameters.Any() ? Parameters.Max(x => x.Id) + 1 : 1,
-            Name = request.Name,
-            AnalysisTypeId = request.AnalysisTypeId,
-            Unit = request.Unit,
-            MinimumValue = request.MinVal,
-            MaximumValue = request.MaxVal,
-            DisplayOrder = request.DisplayOrder
-        };
+            var result = await _service.GetAllAsync();
 
-        Parameters.Add(dto);
+            if (result.IsFailure)
+            {
+                return BadRequest(result.Error);
+            }
 
-        return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
-    }
+            return Ok(result.Value);
+        }
 
-    [HttpPut("{id}")]
-    public ActionResult<AnalysisParameterDto> Update(int id, UpdateAnalysisParameterRequest request)
-    {
-        var item = Parameters.FirstOrDefault(x => x.Id == id);
+        [HttpGet("{id}")]
+        public async Task<ActionResult<AnalysisParameterDto>> GetById(int id)
+        {
+            var result = await _service.GetByIdAsync(id);
 
-        if (item == null)
-            return NotFound();
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
-        item.Name = request.Name;
-        item.AnalysisTypeId = request.AnalysisTypeId;
-        item.Unit = request.Unit;
-        item.MinimumValue = request.MinVal;
-        item.MaximumValue = request.MaxVal;
-        item.DisplayOrder = request.DisplayOrder;
+            return Ok(result.Value);
+        }
 
-        return Ok(item);
-    }
+        [HttpPost]
+        public async Task<ActionResult<AnalysisParameterDto>> Create(
+            CreateAnalysisParameterRequest request)
+        {
+            var result = await _service.CreateAsync(request);
 
-    [HttpDelete("{id}")]
-    public IActionResult Delete(int id)
-    {
-        var item = Parameters.FirstOrDefault(x => x.Id == id);
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
 
-        if (item == null)
-            return NotFound();
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = result.Value!.Id },
+                result.Value);
+        }
 
-        Parameters.Remove(item);
+        [HttpPut("{id}")]
+        public async Task<ActionResult<AnalysisParameterDto>> Update(
+            int id,
+            UpdateAnalysisParameterRequest request)
+        {
+            var result = await _service.UpdateAsync(id, request);
 
-        return NoContent();
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _service.DeleteAsync(id);
+
+            if (result.IsFailure)
+            {
+                return result.Reason switch
+                {
+                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
+                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
+                    _ => BadRequest(result.Error)
+                };
+            }
+
+            return NoContent();
+        }
     }
 }

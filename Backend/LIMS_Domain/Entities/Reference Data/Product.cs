@@ -1,4 +1,5 @@
-﻿using LIMS_Domain.Common;
+﻿using System.Runtime.CompilerServices;
+using LIMS_Domain.Common;
 using LIMS_Domain.Entities.Operational;
 using static LIMS_Domain.Common.Result;
 
@@ -43,6 +44,11 @@ public class Product : AuditableEntity
             return Result<Product>.Failure(result.Error!, result.Reason);
 
         product.ChangeDescription(description);
+
+        product.CreatedAt = DateTime.UtcNow;
+        //product.CreatedBy
+
+
 
         return Result<Product>.Success(product);
     }

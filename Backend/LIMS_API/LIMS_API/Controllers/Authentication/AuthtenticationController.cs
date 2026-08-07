@@ -3,7 +3,6 @@ using System.Security.Claims;
 using Azure.Core;
 using LIMS_API.Controllers.Authentication.DTO;
 using LIMS_API.Controllers.Authentication.Infrastructure;
-using LIMS_API.Infrastructure;
 using LIMS_Application.Authentication.DTOs;
 using LIMS_Application.Authentication.Interfaces;
 using LIMS_Application.Users.DTOs;

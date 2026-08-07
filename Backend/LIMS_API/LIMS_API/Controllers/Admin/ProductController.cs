@@ -1,5 +1,4 @@
-﻿using LIMS_API.Controllers.Admin.DTOs;
-using LIMS_API.Infrastructure;
+﻿
 using LIMS_Application.Products;
 using LIMS_Application.Products.DTOs;
 using LIMS_Application.Products.Interfaces;
@@ -40,17 +39,10 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpPost]
-        public async Task<ActionResult<ProductDto>> Create(CreateProductRequest request)
+        public async Task<ActionResult<ProductDto>> Create(CreateProductDto request)
         {
-            var product = new CreateProductDto
-            {
-                Name = request.Name,
-                Code = request.Code,
-                Category = request.Category,
-                Description = request.Description
-            };
-
-            var result = await _productService.CreateAsync(product);
+           
+            var result = await _productService.CreateAsync(request);
             if(result.IsSuccess)
             {
                 return Ok(result.Value!);
@@ -61,11 +53,9 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<ProductDto>> Update(int id,UpdateProductRequest request)
+        public async Task<ActionResult<ProductDto>> Update(int id,UpdateProductDto product)
         {
-            var product = new UpdateProductDto { Id = id, Name= request.Name ,Description = request.Description };
-
-            var result = await _productService.UpdateAsync(product);
+            var result = await _productService.UpdateAsync(id, product);
 
 
             if (result.IsSuccess)

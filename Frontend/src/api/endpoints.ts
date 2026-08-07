@@ -9,7 +9,7 @@ export const API_ENDPOINTS = {
     ME: '/api/auth/me',
   },
   SAMPLE_REQUESTS: {
-    GET_ALL: '/api/sample-requests',
+    GET_ALL: '/api/sample-requests/my-requests', //
     GET_BY_ID: (id: string) => `/api/sample-requests/${id}`,
     CREATE: '/api/sample-requests',
     UPDATE: (id: string) => `/api/sample-requests/${id}`,

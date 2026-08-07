@@ -202,17 +202,6 @@ namespace LIMS_Application.Authentication
         }
 
 
-        public async Task<Result<UserDto>> GetCurrentUserAsync(string publicId)
-        {
-            var user = await _repository.GetByPublicIdAsync(publicId);
-
-            if (user == null)
-                return Result<UserDto>.Failure(
-                    "Authenticated user not found.",
-                    Result.FailedReasonEnum.NotFound);
-
-            return Result<UserDto>.Success(ConvertToDto(user));
-        }
 
     }
 }

@@ -10,7 +10,8 @@ namespace LIMS_Application.Analysis__Parameter.DTOs
 
         public int AnalysisTypeId { get; set; }
 
-        public string Unit { get; set; } = "%";
+        //public string Unit { get; set; } = "%";
+        public int? MeasurementUnitId { get; set; }
 
         public decimal MinVal { get; set; }
 

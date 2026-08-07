@@ -26,13 +26,17 @@ namespace LIMS_Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(x => x.Email == email);
         }
 
-        public async Task<User?> GetByPublicIdAsync(string publicId)
+        public async Task<User?> GetCurrentUserAsync(string publicId)
         {
             return await _context.Users.FirstOrDefaultAsync(x => x.PublicId == publicId);
         }
         public async Task<User?> GetUserByIdAsync(int Id)
         {
             return await _context.Users.FirstOrDefaultAsync(x => x.Id == Id);
+        }
+        public async Task<User?> GetByPublicIdAsync(string publicID)
+        {
+            return await _context.Users.FirstOrDefaultAsync(x => x.PublicId == publicID);
         }
 
         // -----------------------------

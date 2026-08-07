@@ -1,4 +1,6 @@
-﻿namespace LIMS_Application.Common.Interfaces;
+﻿using LIMS_Domain.Entities.Security;
+
+namespace LIMS_Application.Common.Interfaces;
 
 public interface ICurrentUserService
 {
@@ -9,4 +11,6 @@ public interface ICurrentUserService
     string? Role { get; }
 
     bool IsAuthenticated { get; }
+
+    Task<User?> GetCurrentUserAsync();
 }
