@@ -20,6 +20,10 @@ using LIMS_Application.Product__Phase;
 using LIMS_Application.Product__Phase.Interfaces;
 using LIMS_Application.Products;
 using LIMS_Application.Products.Interfaces;
+using LIMS_Application.ReceiveSamples;
+using LIMS_Application.ReceiveSamples.Interfaces;
+using LIMS_Application.Reports;
+using LIMS_Application.Reports.Interfaces;
 using LIMS_Application.Sample__Request;
 using LIMS_Application.Sample__Request.Interfaces;
 using LIMS_Application.Sample__Requests.Interfaces;
@@ -28,18 +32,27 @@ using LIMS_Application.Users.Interfaces;
 using LIMS_Infrastructure.Persistence;
 using LIMS_Infrastructure.Persistence.Repositories;
 using LIMS_Infrastructure.Security;
+using LIMS_Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LIMS_Infrastructure;
 
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure( this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException("DefaultConnection was not found.");
+        }
+
+        services.AddDbContext<ApplicationDbContext>(options =>options.UseSqlServer(connectionString));
+
+
 
         services.AddScoped<IDatabaseContext, DatabaseContext>();
         services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
@@ -87,6 +100,19 @@ public static class DependencyInjection
 
         services.AddScoped<ISampleRequestService, SampleRequestService>();
         services.AddScoped<ISampleRequestRepository, SampleRequestRepository>();
+
+
+
+        services.AddScoped<ILaboratoryReportService, ReportService>();
+        services.AddScoped<IRequesterReportService, ReportService>();
+        services.AddScoped<IReportPdfGenerator, ReportPdfGenerator>();
+        services.AddScoped<IDocumentVerificationRepository, DocumentVerificationRepository>();
+        services.AddScoped<IRequesterReportRepository, RequesterReportRepository>();
+        services.AddScoped<ILaboratoryReportRepository, LaboratoryReportRepository>();
+
+
+
+        services.AddScoped<IReceiveSampleService, ReceiveSampleService>();
 
 
 

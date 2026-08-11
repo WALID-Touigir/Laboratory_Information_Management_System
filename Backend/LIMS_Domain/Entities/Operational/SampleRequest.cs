@@ -16,6 +16,7 @@ namespace LIMS_Domain.Entities.Operational
         // Request Information
 
         public DateTime RequestDate { get; set; }
+        public DateTime? CompletionDate { get; set; }
 
         public enRequestPriority Priority { get; set; }
 
@@ -126,7 +127,50 @@ namespace LIMS_Domain.Entities.Operational
             return $"REQ-{DateTime.UtcNow:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
         }
 
+        public Result ReceiveSample(string? observation, int laboratoryId)
+        {
+            if (Status != enRequestStatus.PendingReception)
+            {
+                return Result.Failure("The Request Already Start Processing.", Result.FailedReasonEnum.BusinnessLogic);
+            }
 
+            if (string.IsNullOrEmpty(RequestNumber))
+            {
+                return Result.Failure("Invalid Request Number.", Result.FailedReasonEnum.BusinnessLogic);
+            }
+
+            Status = enRequestStatus.Received;
+            ReceptionObservation = observation;
+            ReceptionDate = DateTime.UtcNow;
+            LaboratoryId = laboratoryId;
+
+
+            return Result.Success();
+        }
+
+        public Result RejectSample(string? observation, int laboratoryId)
+        {
+            if (Status != enRequestStatus.PendingReception)
+            {
+                return Result.Failure("The Request Already Start Processing.", Result.FailedReasonEnum.BusinnessLogic);
+            }
+
+            if (string.IsNullOrEmpty(RequestNumber))
+            {
+                return Result.Failure("Invalid Request Number.", Result.FailedReasonEnum.BusinnessLogic);
+            }
+
+            Status = enRequestStatus.Rejected;
+            RejectionReason = observation;
+            CompletionDate = DateTime.UtcNow;
+            LaboratoryId = laboratoryId;
+
+
+
+
+
+            return Result.Success();
+        }
 
 
 

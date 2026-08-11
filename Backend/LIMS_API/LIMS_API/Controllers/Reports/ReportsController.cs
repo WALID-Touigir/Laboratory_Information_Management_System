@@ -26,7 +26,7 @@ namespace LIMS_API.Controllers.Common
         // REQUESTER
         // =====================================================
 
-        [Authorize(Roles = "Requester")]
+        //[Authorize(Roles = "Requester")]
         [HttpGet("requester")]
         public async Task<ActionResult<RequesterReportDto>> GetRequesterReports(
             [FromQuery] string? search,
@@ -49,20 +49,22 @@ namespace LIMS_API.Controllers.Common
             return HandleResult(result);
         }
 
-        [Authorize(Roles = "Requester")]
-        [HttpGet("requester/{id}")]
-        public async Task<ActionResult<ReportDetailsDto>> GetRequesterReportById(string id)
+        //[Authorize(Roles = "Requester")]
+        [HttpGet("requester/{requestNumber}")]
+        public async Task<ActionResult<ReportDetailsDto>> GetRequesterReportById(string requestNumber)
         {
-            var result = await _requesterReports.GetReportByIdAsync(id);
+            var result = await _requesterReports.GetReportByIdAsync(requestNumber);
 
             return HandleResult(result);
         }
 
-        [Authorize(Roles = "Requester")]// pdf for what 
-        [HttpGet("requester/{id}/pdf")]
-        public async Task<IActionResult> DownloadRequesterPdf(string id)
+
+
+        [Authorize(Roles = "laboratory")]
+        [HttpGet("requester/{requestNumber}/certificate")]
+        public async Task<IActionResult> DownloadRequesterCertificate(string requestNumber)
         {
-            var result = await _requesterReports.DownloadPdfAsync(id);
+            var result = await _requesterReports.DownloadPdfAsync(requestNumber);
 
             if (result.IsFailure)
                 return result.Reason switch
@@ -72,57 +74,63 @@ namespace LIMS_API.Controllers.Common
                     _ => BadRequest(result.Error)
                 };
 
-            return File(
-                result.Value,
-                "application/pdf",
-                $"{id}.pdf");
+            return File(result.Value! , "application/pdf", $"{requestNumber}.pdf");
         }
+
+
+
+
+
+
+
+
+
 
         // =====================================================
         // LABORATORY
         // =====================================================
 
-        [Authorize(Roles = "Laboratory")]
+        //[Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/lookups")]
         public async Task<ActionResult<ReportsLookupsDto>> GetLookups()
         {
-            var result = await _laboratoryReports.GetLookupsAsync();
+            var result = await _laboratoryReports.GetLaboratoryLookupsAsync();
 
             return HandleResult(result);
         }
 
-        [Authorize(Roles = "Laboratory")]
+        //[Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/dashboard")]
         public async Task<ActionResult<LaboratoryReportsDashboardDTO>> GetDashboard([FromQuery] ReportsDashboardRequestDto request)
         {
-            var result = await _laboratoryReports.GetDashboardAsync(request);
+            var result = await _laboratoryReports.GetLaboratoryReportDashboardAsync(request);
 
             return HandleResult(result);
         }
 
-        [Authorize(Roles = "Laboratory")]
+        //[Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/archive")]
         public async Task<ActionResult<ReportArchiveResponseDto>> GetArchive([FromQuery] ReportArchiveRequestDto request)
         {
-            var result = await _laboratoryReports.GetArchiveAsync(request);
+            var result = await _laboratoryReports.GetLaboratoryArchiveAsync(request);
 
             return HandleResult(result);
         }
 
-        [Authorize(Roles = "Laboratory")]
+        //[Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/{id}")]
-        public async Task<ActionResult<LaboratoryReportDetailsDto>> GetLaboratoryReport(string id)
+        public async Task<ActionResult<ReportDetailsDto>> GetLaboratoryReport(string id)
         {
-            var result = await _laboratoryReports.GetDetailsAsync(id);
+            var result = await _laboratoryReports.GetReportByIdAsync(id);
 
             return HandleResult(result);
         }
 
-        [Authorize(Roles = "Laboratory")]
-        [HttpGet("laboratory/{id}/certificate")]
-        public async Task<IActionResult> DownloadCertificate(string id)
+        //[Authorize(Roles = "Laboratory")]
+        [HttpGet("laboratory/{requestNumber}/certificate")]
+        public async Task<IActionResult> DownloadLaboratoryCertificate(string requestNumber)
         {
-            var result = await _laboratoryReports.DownloadCertificateAsync(id);
+            var result = await _laboratoryReports.DownloadPdfAsync(requestNumber);
 
             if (result.IsFailure)
                 return result.Reason switch
@@ -132,27 +140,24 @@ namespace LIMS_API.Controllers.Common
                     _ => BadRequest(result.Error)
                 };
 
-            return File(
-                result.Value,
-                "application/pdf",
-                $"{id}.pdf");
+            return File(result.Value!, "application/pdf", $"{requestNumber}.pdf");
         }
 
-        [Authorize(Roles = "Laboratory")]
-        [HttpGet("laboratory/export")]
-        public async Task<IActionResult> Export([FromQuery] ExportReportsRequestDto request)
-        {
-            var result = await _laboratoryReports.ExportAsync(request);
+        /* //[Authorize(Roles = "Laboratory")]
+         [HttpGet("laboratory/export")]
+         public async Task<IActionResult> Export([FromQuery] ExportReportsRequestDto request)
+         {
+             var result = await _laboratoryReports.ExportAsync(request);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+             if (result.IsFailure)
+                 return result.Reason switch
+                 {
+                     Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
+                     Result.FailedReasonEnum.NotFound => NotFound(result.Error),
+                     _ => BadRequest(result.Error)
+                 };
 
-            return File(result.Value,"application/octet-stream","Reports.xlsx");
-        }
+             return File(result.Value, "application/octet-stream", "Reports.xlsx");
+         }*/
     }
 }

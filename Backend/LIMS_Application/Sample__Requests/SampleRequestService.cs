@@ -51,6 +51,8 @@ namespace LIMS_Application.Sample__Request
                 return Result<SampleRequestDto>.Failure("No Data Found, Due To Unauthorized User", Result.FailedReasonEnum.Unauthorized);
 
             var request = await _repository.GetByRequestNumberAsync(requestNumber);
+            if (request == null)
+                return Result<SampleRequestDto>.Failure("No Sample Request Found", Result.FailedReasonEnum.NotFound);
 
             var isAdmin = user.Role == enUserRole.Administrator;
             var isRequester = request.RequesterId == user.Id;

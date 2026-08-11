@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using LIMS_Application.ReceiveSamples.DTOs;
 using LIMS_Domain.Entities.Operational;
 
 namespace LIMS_Application.Sample__Requests.Interfaces
@@ -17,5 +18,6 @@ namespace LIMS_Application.Sample__Requests.Interfaces
         void Update(SampleRequest sampleRequest);
 
         void Delete(SampleRequest sampleRequest);
+        Task<ReceiveSamplesResponseDto> GetReceiveSamplesAsync(int page,int pageSize, string? search, int? productId);
     }
 }

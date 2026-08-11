@@ -5,6 +5,8 @@ using LIMS_API.Controllers.Authentication.Infrastructure;
 using LIMS_Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using QuestPDF.Infrastructure;
+using Microsoft.OpenApi;
 
 
 
@@ -16,6 +18,7 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+QuestPDF.Settings.License = LicenseType.Evaluation;
 
 //
 // JWT Settings
@@ -77,7 +80,18 @@ builder.Services.AddEndpointsApiExplorer();
 
 //SWAGGER 
 
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
+});
 
 
 //

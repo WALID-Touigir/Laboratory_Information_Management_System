@@ -1,5 +1,6 @@
 ﻿using LIMS_API.Controllers.Laboratory.DTOs;
 using LIMS_Application.Common.DTOs;
+using LIMS_Application.ReceiveSamples.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using static LIMS_Domain.Enums.Enums;
 

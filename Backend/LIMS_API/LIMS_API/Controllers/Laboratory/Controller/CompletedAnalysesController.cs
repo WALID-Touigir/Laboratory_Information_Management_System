@@ -25,8 +25,7 @@ public class CompletedAnalysesController : ControllerBase
     #region GET Queue
 
     [HttpGet]
-    public ActionResult<CompletedAnalysesResponseDto> GetCompletedAnalyses(
-        [FromQuery] CompletedAnalysisQueryRequestDto request)
+    public ActionResult<CompletedAnalysesResponseDto> GetCompletedAnalyses([FromQuery] CompletedAnalysisQueryRequestDto request)
     {
         //var query = MockDatabase.SampleActions.AsQueryable();
 
@@ -271,8 +270,7 @@ public class CompletedAnalysesController : ControllerBase
     #region GET Certificate
 
     [HttpGet("{requestId}/certificate")]
-    public IActionResult DownloadCertificate(
-        string requestId)
+    public IActionResult DownloadCertificate(string requestId)
     {
         //var sample = MockDatabase.SampleActions
         //    .FirstOrDefault(x => x.Id == requestId);

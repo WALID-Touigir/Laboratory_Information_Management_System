@@ -1,6 +1,9 @@
-﻿using LIMS_Application.Sample__Requests.Interfaces;
+﻿using LIMS_Application.Common.DTOs;
+using LIMS_Application.ReceiveSamples.DTOs;
+using LIMS_Application.Sample__Requests.Interfaces;
 using LIMS_Domain.Entities.Operational;
 using Microsoft.EntityFrameworkCore;
+using static LIMS_Domain.Enums.Enums;
 
 namespace LIMS_Infrastructure.Persistence.Repositories
 {
@@ -63,5 +66,100 @@ namespace LIMS_Infrastructure.Persistence.Repositories
         {
             _context.SampleRequests.Remove(sampleRequest);
         }
+
+
+        public async Task<ReceiveSamplesResponseDto> GetReceiveSamplesAsync(int page, int pageSize, string? search, int? productId)
+        {
+            var query = _context.SampleRequests
+                .AsNoTracking()
+                .Where(x => x.Status == enRequestStatus.PendingReception);
+
+            //==========================================================
+            // SEARCH
+            //==========================================================
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+
+                query = query.Where(x =>
+                    x.RequestNumber.Contains(search) ||
+                    x.Product.Name.Contains(search) ||
+                    x.ProductPhase.Name.Contains(search) ||
+                    x.AnalysisType.Name.Contains(search));
+            }
+
+            //==========================================================
+            // PRODUCT FILTER
+            //==========================================================
+
+            if (productId.HasValue)
+            {
+                query = query.Where(x =>
+                    x.ProductId == productId.Value);
+            }
+
+            //==========================================================
+            // TOTAL RECORDS
+            //==========================================================
+
+            var totalRecords = await query.CountAsync();
+
+            //==========================================================
+            // TOTAL PAGES
+            //==========================================================
+
+            var totalPages = totalRecords == 0
+                ? 0
+                : (int)Math.Ceiling(
+                    totalRecords / (double)pageSize);
+
+            //==========================================================
+            // PAGINATED SAMPLES
+            //==========================================================
+
+            var samples = await query
+                .OrderByDescending(x => x.RequestDate)
+                .ThenByDescending(x => x.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new ReceiveSampleTableItemDto
+                {
+                    RequestId = x.RequestNumber,
+
+                    ProductName = x.Product.Name,
+
+                    ProductPhaseName = x.ProductPhase.Name,
+
+                    AnalysisTypeName = x.AnalysisType.Name,
+
+                    Priority = x.Priority,
+
+                    RequestDate = x.RequestDate,
+
+                    Status = x.Status
+                })
+                .ToListAsync();
+
+            //==========================================================
+            // RESPONSE
+            //==========================================================
+
+            return new ReceiveSamplesResponseDto
+            {
+                Samples = samples,
+
+                Pagination = new PaginationDto
+                {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalPages = totalPages,
+                    TotalRecords = totalRecords
+                }
+            };
+        }
+
+
+
     }
 }

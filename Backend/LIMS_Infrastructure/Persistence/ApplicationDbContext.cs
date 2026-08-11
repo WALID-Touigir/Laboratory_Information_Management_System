@@ -1,6 +1,7 @@
 ﻿
 using LIMS_Domain.Entities;
 using LIMS_Domain.Entities.Operational;
+using LIMS_Domain.Entities.Reporting;
 using LIMS_Domain.Entities.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +41,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<PhaseAnalysisType> PhaseAnalysisTypes { get; set; }
 
+    public DbSet<DocumentVerification> DocumentVerifications { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +66,16 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<SampleRequest>()
             .Property(x => x.Status)
             .HasConversion<string>();
+
+
+
+        modelBuilder.Entity<DocumentVerification>()
+                    .HasIndex(x => x.SampleRequestId)
+                    .IsUnique();
+
+        modelBuilder.Entity<DocumentVerification>()
+                    .HasIndex(x => x.VerificationToken)
+                    .IsUnique();
     }
 
 }

@@ -24,7 +24,7 @@ namespace LIMS_Application.Reports.DTOs.requester
 
         public DateTime RequestDate { get; set; }
 
-        public DateTime CompletionDate { get; set; }
+        public DateTime? CompletionDate { get; set; }
     }
 
     public class ReportTableItemDto : ReportBaseDto

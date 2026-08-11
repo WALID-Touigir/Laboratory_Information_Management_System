@@ -246,6 +246,9 @@ namespace LIMS_Infrastructure.Migrations
                     b.Property<int?>("CollectionPointId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("CompletionDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -422,6 +425,37 @@ namespace LIMS_Infrastructure.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("ProductPhases", (string)null);
+                });
+
+            modelBuilder.Entity("LIMS_Domain.Entities.Reporting.DocumentVerification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SampleRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("VerificationToken")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SampleRequestId")
+                        .IsUnique();
+
+                    b.HasIndex("VerificationToken")
+                        .IsUnique();
+
+                    b.ToTable("DocumentVerifications");
                 });
 
             modelBuilder.Entity("LIMS_Domain.Entities.Security.RefreshToken", b =>
