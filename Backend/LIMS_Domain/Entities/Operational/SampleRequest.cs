@@ -35,6 +35,7 @@ namespace LIMS_Domain.Entities.Operational
         // Foreign Keys
 
         public int RequesterId { get; set; }
+        public int? AnalystId { get; private set; }
 
         public int ProductId { get; set; }
 
@@ -46,9 +47,11 @@ namespace LIMS_Domain.Entities.Operational
 
         public int? CollectionPointId { get; set; }
 
+
         // Navigation Properties
 
         public User Requester { get; set; } = null!;
+        public User? Analyst { get; private set; }
 
         public Product Product { get; set; } = null!;
 
@@ -173,9 +176,57 @@ namespace LIMS_Domain.Entities.Operational
         }
 
 
+        public Result Complete(int analystId)
+        {
+            if (Status == enRequestStatus.Completed)
+                return Result.Failure("Sample Request Is Already Marked As Completed.", Result.FailedReasonEnum.BusinnessLogic);
+
+            CompletionDate = DateTime.UtcNow;
+            Status = enRequestStatus.Completed;
+            AssignAnalyst(analystId);
 
 
+            return Result.Success();
+        }
+        public Result KeepAsReceived()
+        {
+            if (Status != enRequestStatus.InProgress || Status != enRequestStatus.Received)
+                return Result.Failure("Sample Request Status Cannot Be Updated As Received.", Result.FailedReasonEnum.BusinnessLogic);
 
 
+            Status = enRequestStatus.Received;
+            return Result.Success();
+        }
+
+
+        //Currently no edditing on the Analyst 
+        public Result MarkInProgress(int analystId)
+        {
+
+            if (Status != enRequestStatus.InProgress || Status != enRequestStatus.Received)
+                return Result.Failure("Sample Request Status Cannot Be Updated As InProgress.", Result.FailedReasonEnum.BusinnessLogic);
+
+            AssignAnalyst(analystId);
+            Status = enRequestStatus.InProgress;
+            return Result.Success();
+        }
+
+        public Result AssignAnalyst(int analystId)
+        {
+            if (analystId <= 0)
+            {
+                return Result.Failure(
+                    "Analyst ID must be greater than zero.",
+                    Result.FailedReasonEnum.Validation);
+            }
+            if (!AnalystId.HasValue )
+                AnalystId = analystId;
+            else if(AnalystId.Value != analystId)
+            {
+                return Result.Failure( "Sample Request Do not Belong to this Analysit.", Result.FailedReasonEnum.Unauthorized);
+            }
+
+            return Result.Success();
+        }
     }
 }

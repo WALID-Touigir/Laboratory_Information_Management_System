@@ -1,5 +1,6 @@
 ﻿using LIMS_Application.Analysis__Parameter.Interfaces;
 using LIMS_Domain.Entities;
+using LIMS_Domain.Entities.Operational;
 using Microsoft.EntityFrameworkCore;
 
 namespace LIMS_Infrastructure.Persistence.Repositories
@@ -13,6 +14,14 @@ namespace LIMS_Infrastructure.Persistence.Repositories
             _context = context;
         }
 
+        public async Task<List<AnalysisParameter>> GetParametersByAnalysisTypeIdAsync( int analysisTypeId)
+        {
+            return await _context.AnalysisParameters
+                .AsNoTracking()
+                .Where(x => x.AnalysisTypeId == analysisTypeId)
+                .OrderBy(x => x.DisplayOrder)
+                .ToListAsync();
+        }
         public async Task<List<AnalysisParameter>> GetAllAsync()
         {
             return await _context.AnalysisParameters

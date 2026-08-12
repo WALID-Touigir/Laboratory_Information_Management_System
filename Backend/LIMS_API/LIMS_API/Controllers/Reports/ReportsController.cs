@@ -1,5 +1,4 @@
-﻿using LIMS_API.Controllers.Laboratory.DTOs;
-using LIMS_Application.Reports.DTOs.laboratory;
+﻿using LIMS_Application.Reports.DTOs.laboratory;
 using LIMS_Application.Reports.DTOs.requester;
 using LIMS_Application.Reports.Interfaces;
 using LIMS_Domain.Common;

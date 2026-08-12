@@ -18,5 +18,7 @@ namespace LIMS_Application.Analysis__Parameter.Interfaces
         void Update(AnalysisParameter analysisParameter);
 
         void Delete(AnalysisParameter analysisParameter);
+
+        Task<List<AnalysisParameter>> GetParametersByAnalysisTypeIdAsync(int analysisTypeId);
     }
 }

@@ -4,7 +4,7 @@ using LIMS_Application.ReceiveSamples.Interfaces;
 using LIMS_Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
-namespace LIMS_API.Controllers.Laboratory.Controller
+namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/receive-samples")]
@@ -12,8 +12,7 @@ namespace LIMS_API.Controllers.Laboratory.Controller
     {
         private readonly IReceiveSampleService _receiveSampleService;
 
-        public ReceiveSamplesController(
-            IReceiveSampleService receiveSampleService)
+        public ReceiveSamplesController(IReceiveSampleService receiveSampleService)
         {
             _receiveSampleService = receiveSampleService;
         }

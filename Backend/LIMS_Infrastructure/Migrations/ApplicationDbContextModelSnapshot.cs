@@ -243,6 +243,9 @@ namespace LIMS_Infrastructure.Migrations
                     b.Property<int>("AnalysisTypeId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("AnalystId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CollectionPointId")
                         .HasColumnType("int");
 
@@ -304,12 +307,11 @@ namespace LIMS_Infrastructure.Migrations
                     b.Property<int?>("UpdatedBy")
                         .HasColumnType("int");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("AnalysisTypeId");
+
+                    b.HasIndex("AnalystId");
 
                     b.HasIndex("CollectionPointId");
 
@@ -323,8 +325,6 @@ namespace LIMS_Infrastructure.Migrations
                         .IsUnique();
 
                     b.HasIndex("RequesterId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("SampleRequests", (string)null);
                 });
@@ -606,6 +606,10 @@ namespace LIMS_Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("LIMS_Domain.Entities.Security.User", "Analyst")
+                        .WithMany("UpdatedSampleRequests")
+                        .HasForeignKey("AnalystId");
+
                     b.HasOne("LIMS_Domain.Entities.CollectionPoint", "CollectionPoint")
                         .WithMany("SampleRequests")
                         .HasForeignKey("CollectionPointId")
@@ -634,11 +638,9 @@ namespace LIMS_Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("LIMS_Domain.Entities.Security.User", null)
-                        .WithMany("UpdatedSampleRequests")
-                        .HasForeignKey("UserId");
-
                     b.Navigation("AnalysisType");
+
+                    b.Navigation("Analyst");
 
                     b.Navigation("CollectionPoint");
 

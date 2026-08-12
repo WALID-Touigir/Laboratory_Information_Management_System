@@ -9,6 +9,8 @@ using LIMS_Application.Authentication.Interfaces;
 using LIMS_Application.Collection__Point.Interfaces;
 using LIMS_Application.CollectionPoints;
 using LIMS_Application.Common.Interfaces;
+using LIMS_Application.Completed__Analysis;
+using LIMS_Application.Completed__Analysis.Interfaces;
 using LIMS_Application.Dashboard;
 using LIMS_Application.Dashboard.Interfaces;
 using LIMS_Application.Laboratories;
@@ -27,6 +29,8 @@ using LIMS_Application.Reports.Interfaces;
 using LIMS_Application.Sample__Request;
 using LIMS_Application.Sample__Request.Interfaces;
 using LIMS_Application.Sample__Requests.Interfaces;
+using LIMS_Application.Submitting_Results;
+using LIMS_Application.Submitting_Results.Interfaces;
 using LIMS_Application.Users;
 using LIMS_Application.Users.Interfaces;
 using LIMS_Infrastructure.Persistence;
@@ -113,6 +117,14 @@ public static class DependencyInjection
 
 
         services.AddScoped<IReceiveSampleService, ReceiveSampleService>();
+
+
+        services.AddScoped<ISubmittingResultsService, SubmittingResultsService>();
+        services.AddScoped<ISubmittingResultsRepository, SubmittingResultsRepository>();
+
+
+        services.AddScoped<ICompletedAnalysisService, CompletedAnalysisService>();
+        services.AddScoped<ICompletedAnalysisRepository, CompletedAnalysisRepository>();
 
 
 
