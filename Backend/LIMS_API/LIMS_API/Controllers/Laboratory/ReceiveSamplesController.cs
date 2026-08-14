@@ -2,12 +2,15 @@
 using LIMS_Application.ReceiveSamples.DTOs;
 using LIMS_Application.ReceiveSamples.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/receive-samples")]
+    [Authorize(Roles = "laboratory")]
+
     public class ReceiveSamplesController : BaseApiController
     {
         private readonly IReceiveSampleService _receiveSampleService;

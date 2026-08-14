@@ -4,12 +4,15 @@ using LIMS_Application.ReceiveSamples.DTOs;
 using LIMS_Application.Submitting_Results.DTOs;
 using LIMS_Application.Submitting_Results.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/enter-results")]
+    [Authorize(Roles = "laboratory")]
+
     public class EnterResultsController : BaseApiController
     {
         private readonly ISubmittingResultsService _enterResultsService;

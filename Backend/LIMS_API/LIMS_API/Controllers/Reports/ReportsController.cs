@@ -25,8 +25,8 @@ namespace LIMS_API.Controllers.Common
         // REQUESTER
         // =====================================================
 
-        //[Authorize(Roles = "Requester")]
         [HttpGet("requester")]
+        [Authorize(Roles = "Requester")]
         public async Task<ActionResult<RequesterReportDto>> GetRequesterReports(
             [FromQuery] string? search,
             [FromQuery] int? productId,
@@ -48,8 +48,8 @@ namespace LIMS_API.Controllers.Common
             return HandleResult(result);
         }
 
-        //[Authorize(Roles = "Requester")]
         [HttpGet("requester/{requestNumber}")]
+        [Authorize(Roles = "Requester")]
         public async Task<ActionResult<ReportDetailsDto>> GetRequesterReportById(string requestNumber)
         {
             var result = await _requesterReports.GetReportByIdAsync(requestNumber);
@@ -59,8 +59,8 @@ namespace LIMS_API.Controllers.Common
 
 
 
-        [Authorize(Roles = "laboratory")]
         [HttpGet("requester/{requestNumber}/certificate")]
+        [Authorize(Roles = "Requester")]
         public async Task<IActionResult> DownloadRequesterCertificate(string requestNumber)
         {
             var result = await _requesterReports.DownloadPdfAsync(requestNumber);
@@ -89,7 +89,7 @@ namespace LIMS_API.Controllers.Common
         // LABORATORY
         // =====================================================
 
-        //[Authorize(Roles = "Laboratory")]
+        [Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/lookups")]
         public async Task<ActionResult<ReportsLookupsDto>> GetLookups()
         {
@@ -98,7 +98,7 @@ namespace LIMS_API.Controllers.Common
             return HandleResult(result);
         }
 
-        //[Authorize(Roles = "Laboratory")]
+        [Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/dashboard")]
         public async Task<ActionResult<LaboratoryReportsDashboardDTO>> GetDashboard([FromQuery] ReportsDashboardRequestDto request)
         {
@@ -107,7 +107,7 @@ namespace LIMS_API.Controllers.Common
             return HandleResult(result);
         }
 
-        //[Authorize(Roles = "Laboratory")]
+        [Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/archive")]
         public async Task<ActionResult<ReportArchiveResponseDto>> GetArchive([FromQuery] ReportArchiveRequestDto request)
         {
@@ -116,7 +116,7 @@ namespace LIMS_API.Controllers.Common
             return HandleResult(result);
         }
 
-        //[Authorize(Roles = "Laboratory")]
+        [Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/{id}")]
         public async Task<ActionResult<ReportDetailsDto>> GetLaboratoryReport(string id)
         {
@@ -125,7 +125,7 @@ namespace LIMS_API.Controllers.Common
             return HandleResult(result);
         }
 
-        //[Authorize(Roles = "Laboratory")]
+        [Authorize(Roles = "Laboratory")]
         [HttpGet("laboratory/{requestNumber}/certificate")]
         public async Task<IActionResult> DownloadLaboratoryCertificate(string requestNumber)
         {

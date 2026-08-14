@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Azure.Core;
 using LIMS_API.Controllers.Authentication.DTO;
 using LIMS_API.Controllers.Authentication.Infrastructure;
+using LIMS_API.Controllers.Common;
 using LIMS_Application.Authentication.DTOs;
 using LIMS_Application.Authentication.Interfaces;
 using LIMS_Application.Users.DTOs;
@@ -16,16 +17,13 @@ namespace LIMS_API.Controllers.Authentication
 {
     [ApiController]
     [Route("api/auth")]
-    public class AuthController : ControllerBase
+    public class AuthController : BaseApiController
     {
-
-        private readonly JwtTokenGenerator _jwt;
         private readonly IUserService _userService;
         private readonly IAuthenticationService _authService;
 
-        public AuthController(JwtTokenGenerator jwt, IUserService userService, IAuthenticationService authenticationService)
+        public AuthController(IUserService userService, IAuthenticationService authenticationService)
         {
-            _jwt = jwt;
             _userService = userService;
             _authService = authenticationService;
         }
@@ -34,15 +32,8 @@ namespace LIMS_API.Controllers.Authentication
         public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
         {
            var result = await _authService.LoginAsync(request);
-            if(result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
 
-            return Ok(result.Value);
+            return HandleResult(result);
         }
 
         // POST: api/auth/logout
@@ -53,15 +44,8 @@ namespace LIMS_API.Controllers.Authentication
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await _authService.LogoutAsync(userId!);
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         // POST: api/auth/refresh-token
@@ -70,15 +54,8 @@ namespace LIMS_API.Controllers.Authentication
         {
 
             var result = await _authService.RefreshTokenAsync(request);
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         // GET: api/auth/me
@@ -91,14 +68,8 @@ namespace LIMS_API.Controllers.Authentication
 
             var result = await _userService.GetByPublicID(userId!);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         [HttpPut("me")]
@@ -109,14 +80,8 @@ namespace LIMS_API.Controllers.Authentication
 
             var result = await _userService.UpdateProfileAsync(userId, request);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
     }
 }

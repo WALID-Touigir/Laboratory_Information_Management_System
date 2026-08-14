@@ -1,7 +1,9 @@
 ﻿using LIMS_API.Controllers.Authentication;
 using LIMS_API.Controllers.Authentication.DTO;
+using LIMS_API.Controllers.Common;
 using LIMS_Application.Users.DTOs;
 using LIMS_Application.Users.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static LIMS_Domain.Common.Result;
 
@@ -9,7 +11,8 @@ namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
     [Route("api/admin/users")]
-    public class UsersController : ControllerBase
+    [Authorize]
+    public class UsersController : BaseApiController
     {
         private readonly IUserService _userService;
         public UsersController(IUserService userService) 
@@ -29,24 +32,22 @@ namespace LIMS_API.Controllers.Admin
 
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<UserDto>> Create(CreateUserDto request)  //CreateUserRequest
         {
             var result = await _userService.Create(request);
 
-            if (result.IsFailure)
-            {
-                if (result.Reason == FailedReasonEnum.Validation)
-                    return BadRequest();
+            return HandleResult(result);
 
-                return Unauthorized();
-            }
-            return Ok(result.Value);
         }
 
 
 
         // PUT api/admin/users/{id}
         [HttpPut("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<UserDto>> Update(string id, [FromBody] UpdateUserDto request) //UpdateUserRequest
         {
             if(id != request.PublicId)
@@ -56,32 +57,19 @@ namespace LIMS_API.Controllers.Admin
 
             var result = await _userService.Update(request);
 
-            if (result.IsFailure)
-            {
-                if (result.Reason == FailedReasonEnum.Validation)
-                    return BadRequest();
-
-                return Unauthorized();
-            }
-            return Ok(result.Value);
-
+            return HandleResult(result);
         }
 
 
         // DELETE api/admin/users/{id}
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(string id)
         {
             var result = await _userService.Delete(id);
 
-            if(result.IsFailure)
-            {
-                if (result.Reason == FailedReasonEnum.NotFound)
-                    return NotFound();
-
-                return BadRequest();
-            }
-            return NoContent();
+            return HandleResult(result);
         }
     }
 }

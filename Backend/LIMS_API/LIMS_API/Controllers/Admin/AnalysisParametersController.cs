@@ -1,12 +1,15 @@
 ﻿using LIMS_Application.Analysis__Parameter.DTOs;
 using LIMS_Application.Analysis__Parameter.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers
 {
     [ApiController]
     [Route("api/admin/analysis-parameters")]
+    [Authorize]
+
     public class AnalysisParametersController : ControllerBase
     {
         private readonly IAnalysisParameterService _service;
@@ -47,8 +50,9 @@ namespace LIMS_API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<AnalysisParameterDto>> Create(
-            CreateAnalysisParameterRequest request)
+        [Authorize(Roles = "Administrator")]
+
+        public async Task<ActionResult<AnalysisParameterDto>> Create(CreateAnalysisParameterRequest request)
         {
             var result = await _service.CreateAsync(request);
 
@@ -70,9 +74,9 @@ namespace LIMS_API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<AnalysisParameterDto>> Update(
-            int id,
-            UpdateAnalysisParameterRequest request)
+        [Authorize(Roles = "Administrator")]
+
+        public async Task<ActionResult<AnalysisParameterDto>> Update(int id, UpdateAnalysisParameterRequest request)
         {
             var result = await _service.UpdateAsync(id, request);
 
@@ -91,6 +95,8 @@ namespace LIMS_API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _service.DeleteAsync(id);

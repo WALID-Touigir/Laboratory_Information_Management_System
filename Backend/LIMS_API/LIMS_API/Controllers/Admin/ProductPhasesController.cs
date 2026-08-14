@@ -1,13 +1,16 @@
-﻿using LIMS_Application.Product__Phase.DTOs;
+﻿using LIMS_API.Controllers.Common;
+using LIMS_Application.Product__Phase.DTOs;
 using LIMS_Application.Product__Phase.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
     [Route("api/admin/phases")]
-    public class ProductPhasesController : ControllerBase
+    [Authorize]
+    public class ProductPhasesController : BaseApiController
     {
         private readonly IProductPhaseService _productPhaseService;
 
@@ -31,33 +34,22 @@ namespace LIMS_API.Controllers.Admin
         {
             var result = await _productPhaseService.GetByIdAsync(id);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         // POST: api/admin/phases
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<ProductPhaseDto>> Create(CreateProductPhaseRequest request)
         {
             var result = await _productPhaseService.CreateAsync(request);
 
             if (result.IsFailure)
             {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
-                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+                return HandleResult(result);
+
             }
 
             return CreatedAtAction(
@@ -68,61 +60,38 @@ namespace LIMS_API.Controllers.Admin
 
         // PUT: api/admin/phases/{id}
         [HttpPut("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<ProductPhaseDto>> Update(
             int id,
             UpdateProductPhaseRequest request)
         {
             var result = await _productPhaseService.UpdateAsync(id, request);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    Result.FailedReasonEnum.BusinnessLogic => BadRequest(result.Error),
-                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         // DELETE: api/admin/phases/{id}
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _productPhaseService.DeleteAsync(id);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    Result.FailedReasonEnum.Forbidden => StatusCode(StatusCodes.Status403Forbidden, result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return NoContent();
         }
 
         // GET: api/products/{productId}/phases
         [HttpGet("/api/products/{productId}/phases")]
-        public async Task<ActionResult<IEnumerable<ProductPhaseDto>>> GetByProduct(int productId)
+        public async Task<ActionResult<List<ProductPhaseDto>>> GetByProduct(int productId)
         {
             var result = await _productPhaseService.GetByProductAsync(productId);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
     }
 }

@@ -1,12 +1,15 @@
 ﻿using LIMS_API.Controllers.Common;
 using LIMS_Application.Completed__Analysis.DTOs;
 using LIMS_Application.Completed__Analysis.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/completed-analyses")]
+    [Authorize(Roles = "laboratory")]
+
     public class CompletedAnalysisController : BaseApiController
     {
         private readonly ICompletedAnalysisService _completedAnalysisService;

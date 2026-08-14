@@ -1,13 +1,16 @@
-﻿using LIMS_Application.Laboratory.DTOs;
+﻿using LIMS_API.Controllers.Common;
+using LIMS_Application.Laboratory.DTOs;
 using LIMS_Application.Laboratory.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
     [Route("api/admin/laboratories")]
-    public class LaboratoriesController : ControllerBase
+    [Authorize]
+    public class LaboratoriesController : BaseApiController
     {
         private readonly ILaboratoryService _laboratoryService;
 
@@ -21,10 +24,8 @@ namespace LIMS_API.Controllers.Admin
         {
             var result = await _laboratoryService.GetAllAsync();
 
-            if (result.IsFailure)
-                return BadRequest(result.Error);
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         [HttpGet("{id:int}")]
@@ -32,32 +33,19 @@ namespace LIMS_API.Controllers.Admin
         {
             var result = await _laboratoryService.GetByIdAsync(id);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
-
-            return Ok(result.Value);
+            return HandleResult(result);
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<LaboratoryDto>> Create(CreateLaboratoryRequest request)
         {
             var result = await _laboratoryService.CreateAsync(request);
 
             if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
-                    Result.FailedReasonEnum.BusinnessLogic => Conflict(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+                return HandleResult(result);
+
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -66,45 +54,28 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpPut("{id:int}")]
-        public async Task<ActionResult<LaboratoryDto>> Update(
-            int id,
-            UpdateLaboratoryRequest request)
+        [Authorize(Roles = "Administrator")]
+
+        public async Task<ActionResult<LaboratoryDto>> Update(int id, UpdateLaboratoryRequest request)
         {
             if (id != request.Id)
                 return BadRequest("The provided ID does not match the route ID.");
 
             var result = await _laboratoryService.UpdateAsync(request);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    Result.FailedReasonEnum.BusinnessLogic => Conflict(result.Error),
-                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _laboratoryService.DeleteAsync(id);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    Result.FailedReasonEnum.Validation => BadRequest(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return NoContent();
         }
     }
 }

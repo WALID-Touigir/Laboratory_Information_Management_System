@@ -1,13 +1,16 @@
-﻿using LIMS_Application.Measurement__Unit.DTOs;
+﻿using LIMS_API.Controllers.Common;
+using LIMS_Application.Measurement__Unit.DTOs;
 using LIMS_Application.Measurement__Unit.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
     [Route("api/admin/measurement-units")]
-    public class MeasurementUnitsController : ControllerBase
+    [Authorize]
+    public class MeasurementUnitsController : BaseApiController
     {
         private readonly IMeasurementUnitService _measurementUnitService;
 
@@ -17,11 +20,11 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MeasurementUnitDto>>> GetAll()
+        public async Task<ActionResult<List<MeasurementUnitDto>>> GetAll()
         {
             var result = await _measurementUnitService.GetAll();
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         [HttpGet("{id}")]
@@ -29,58 +32,39 @@ namespace LIMS_API.Controllers.Admin
         {
             var result = await _measurementUnitService.GetById(id);
 
-            if (result.IsFailure)
-            {
-                if (result.Reason == Result.FailedReasonEnum.NotFound)
-                    return NotFound();
+            return HandleResult(result);
 
-                return BadRequest(result.Error);
-            }
-
-            return Ok(result.Value);
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<MeasurementUnitDto>> Create(CreateMeasurementUnitRequest request)
         {
             var result = await _measurementUnitService.Create(request);
 
-            if (result.IsSuccess)
-                return Ok(result.Value);
-
-            return BadRequest(result.Error);
+            return HandleResult(result);
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<MeasurementUnitDto>> Update(int id, UpdateMeasurementUnitRequest request)
         {
             var result = await _measurementUnitService.Update(id, request);
 
-            if (result.IsSuccess)
-                return Ok(result.Value);
+            return HandleResult(result);
 
-            if (result.Reason == Result.FailedReasonEnum.NotFound)
-                return NotFound();
-
-            return BadRequest(result.Error);
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _measurementUnitService.Delete(id);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                { 
-                    Result.FailedReasonEnum.NotFound => NotFound(),
-                    Result.FailedReasonEnum.Forbidden => StatusCode(StatusCodes.Status403Forbidden, result.Error),
-                    _ => BadRequest(result.Error)
-                };
-            }
+            return HandleResult(result);
 
-            return NoContent();
         }
     }
 }

@@ -1,13 +1,16 @@
 ﻿
+using LIMS_API.Controllers.Common;
 using LIMS_Application.Analysis__Type.DTOs;
 using LIMS_Application.AnalysisTypes.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
-    public class AnalysisTypesController : ControllerBase
+    [Authorize]
+    public class AnalysisTypesController : BaseApiController
     {
 
         private readonly IAnalysisTypeService _analysisTypeService;
@@ -22,43 +25,22 @@ namespace LIMS_API.Controllers.Admin
 
 
         [HttpGet("api/analysis-types/names")]
-        public async Task<ActionResult<IEnumerable<AnalysisTypeCatalogDto>>> GetAllAnalysisName()
+        public async Task<ActionResult<List<AnalysisTypeCatalogDto>>> GetAllAnalysisName()
         {
             var result = await _analysisTypeService.GetAllAnalysisCatalogAsync();
 
-
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound
-                        => NotFound(result.Error),
-
-                    _ => BadRequest(result.Error)
-                };
-            }
-
-
-            return Ok(result.Value);
-
+            return HandleResult(result);
         }
 
 
         // GET api/admin/analysis-types
         [HttpGet("api/admin/analysis-types")]
-        public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetAll()
+        public async Task<ActionResult<List<AnalysisTypeDto>>> GetAll()
         {
 
             var result = await _analysisTypeService.GetAllAsync();
 
-
-            if (result.IsFailure)
-            {
-                return BadRequest(result.Error);
-            }
-
-
-            return Ok(result.Value);
+            return HandleResult(result);
         }
 
 
@@ -72,20 +54,7 @@ namespace LIMS_API.Controllers.Admin
 
             var result = await _analysisTypeService.GetByIdAsync(id);
 
-
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound
-                        => NotFound(result.Error),
-
-                    _ => BadRequest(result.Error)
-                };
-            }
-
-
-            return Ok(result.Value);
+            return HandleResult(result);
         }
 
 
@@ -94,6 +63,8 @@ namespace LIMS_API.Controllers.Admin
 
         // POST api/admin/analysis-types
         [HttpPost("api/admin/analysis-types")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<AnalysisTypeDto>> Create(CreateAnalysisTypeRequest request)
         {
 
@@ -101,18 +72,8 @@ namespace LIMS_API.Controllers.Admin
 
 
             if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.BusinnessLogic
-                        => Conflict(result.Error),
-
-                    Result.FailedReasonEnum.Validation
-                        => BadRequest(result.Error),
-
-                    _ => BadRequest(result.Error)
-                };
-            }
+                return HandleResult(result);
+            
 
 
             return CreatedAtAction(
@@ -127,30 +88,14 @@ namespace LIMS_API.Controllers.Admin
 
         // PUT api/admin/analysis-types/{id}
         [HttpPut("api/admin/analysis-types/{id}")]
-        public async Task<ActionResult<AnalysisTypeDto>> Update(
-            int id,
-            UpdateAnalysisTypeRequest request)
+        [Authorize(Roles = "Administrator")]
+
+        public async Task<ActionResult<AnalysisTypeDto>> Update(int id, UpdateAnalysisTypeRequest request)
         {
 
             var result = await _analysisTypeService.UpdateAsync(id, request);
 
-
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound
-                        => NotFound(result.Error),
-
-                    Result.FailedReasonEnum.Validation
-                        => BadRequest(result.Error),
-
-                    _ => BadRequest(result.Error)
-                };
-            }
-
-
-            return Ok(result.Value);
+            return HandleResult(result);
         }
 
 
@@ -159,58 +104,29 @@ namespace LIMS_API.Controllers.Admin
 
         // DELETE api/admin/analysis-types/{id}
         [HttpDelete("api/admin/analysis-types/{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(int id)
         {
 
             var result = await _analysisTypeService.DeleteAsync(id);
+            return HandleResult(result);
 
-
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound
-                        => NotFound(result.Error),
-
-                    Result.FailedReasonEnum.Forbidden
-                        => StatusCode(
-                            StatusCodes.Status403Forbidden,
-                            result.Error),
-
-                    _ => BadRequest(result.Error)
-                };
-            }
-
-
-            return NoContent();
         }
-        
-        
+
+
 
 
 
         // GET api/phases/{phaseId}/analysis-types
         [HttpGet("/api/phases/{phaseId}/analysis-types")]
-        public async Task<ActionResult<IEnumerable<AnalysisTypeDto>>> GetByPhase(int phaseId)
+        public async Task<ActionResult<List<AnalysisTypeDto>>> GetByPhase(int phaseId)
         {
 
             var result = await _analysisTypeService.GetByPhaseAsync(phaseId);
 
+            return HandleResult(result);
 
-
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound
-                        => NotFound(result.Error),
-
-                    _ => BadRequest(result.Error)
-                };
-            }
-
-
-            return Ok(result.Value);
         }
     }
 }

@@ -1,9 +1,12 @@
 ﻿
+using LIMS_API.Controllers.Common;
 using LIMS_Application.Products;
 using LIMS_Application.Products.DTOs;
 using LIMS_Application.Products.Interfaces;
 using LIMS_Domain.Common;
 using LIMS_Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Query.Internal;
 
@@ -11,7 +14,8 @@ namespace LIMS_API.Controllers.Admin
 {
     [ApiController]
     [Route("api/admin/products")]
-    public class ProductsController : ControllerBase
+    [Authorize]
+    public class ProductsController : BaseApiController
     {
         private readonly IProductService _productService;
         public ProductsController(IProductService product)
@@ -20,11 +24,12 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
+        public async Task<ActionResult<List<ProductDto>>> GetAll()
         {
             var productsList = await _productService.GetProductsAsync();
 
             return Ok(productsList);
+
         }
 
         [HttpGet("{id}")]
@@ -39,6 +44,8 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<ProductDto>> Create(CreateProductDto request)
         {
            
@@ -53,6 +60,8 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<ProductDto>> Update(int id,UpdateProductDto product)
         {
             var result = await _productService.UpdateAsync(id, product);
@@ -64,6 +73,8 @@ namespace LIMS_API.Controllers.Admin
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _productService.DeleteAsync(id);

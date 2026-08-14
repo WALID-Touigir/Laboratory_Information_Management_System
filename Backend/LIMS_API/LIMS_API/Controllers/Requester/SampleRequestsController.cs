@@ -1,12 +1,15 @@
 ﻿using LIMS_API.Controllers.Common;
 using LIMS_Application.Sample__Request.Interfaces;
 using LIMS_Application.Sample__Requests.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers
 {
     [ApiController]
     [Route("api/sample-requests")]
+    [Authorize]
+
     public class SampleRequestsController : BaseApiController
     {
         private readonly ISampleRequestService _sampleRequestService;
@@ -21,6 +24,7 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpGet]
+        [Authorize(Roles = "Administrator")]
         public async Task<ActionResult<List<SampleRequestDto>>> GetAll()
         {
             return HandleResult(await _sampleRequestService.GetAllAsync());
@@ -31,6 +35,8 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpGet("/my-requests")]
+        [Authorize(Roles = "Requester")]
+
         public async Task<ActionResult<List<SampleRequestDto>>> GetMyRequests()
         {
             return HandleResult(await _sampleRequestService.GetMyRequests());
@@ -51,6 +57,8 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<SampleRequestDto>> Create([FromBody] CreateSampleRequest request)
         {
             var result = await _sampleRequestService.CreateAsync(request);
@@ -66,6 +74,8 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpPut("{requestNumber}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<SampleRequestDto>> Update(string requestNumber,[FromBody] UpdateSampleRequest request)
         {
             return HandleResult(await _sampleRequestService.UpdateAsync(requestNumber, request));
@@ -76,6 +86,8 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpDelete("{requestNumber}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(string requestNumber)
         {
             return HandleResult(await _sampleRequestService.DeleteAsync(requestNumber));

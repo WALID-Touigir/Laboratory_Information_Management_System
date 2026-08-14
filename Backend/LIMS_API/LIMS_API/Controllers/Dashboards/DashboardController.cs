@@ -1,13 +1,16 @@
-﻿using LIMS_Application.Dashboard.DTOs;
+﻿using LIMS_API.Controllers.Common;
+using LIMS_Application.Dashboard.DTOs;
 using LIMS_Application.Dashboard.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Dashboards
 {
     [ApiController]
     [Route("api/dashboard")]
-    public class DashboardController : ControllerBase
+    [Authorize]
+    public class DashboardController : BaseApiController
     {
         private readonly IDashboardService _service;
 
@@ -17,82 +20,37 @@ namespace LIMS_API.Controllers.Dashboards
         }
 
         [HttpGet("admin")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<AdminDashboardResponse>> GetAdminDashboard()
         {
             var result = await _service.GetAdminDashboardAsync();
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound =>
-                        NotFound(result.Error),
+            return HandleResult(result);
 
-                    Result.FailedReasonEnum.Forbidden =>
-                        StatusCode(StatusCodes.Status403Forbidden, result.Error),
-
-                    Result.FailedReasonEnum.Unauthorized =>
-                        Unauthorized(result.Error),
-
-                    _ =>
-                        BadRequest(result.Error)
-                };
-            }
-
-            return Ok(result.Value);
         }
 
         [HttpGet("laboratory")]
+        [Authorize(Roles = "laboratory")]
+
         public async Task<ActionResult<LaboratoryDashboardResponse>> GetLaboratoryDashboard(
             [FromQuery] LaboratoryDashboardRequest request)
         {
             var result = await _service.GetLaboratoryDashboardAsync(request);
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound =>
-                        NotFound(result.Error),
+            return HandleResult(result);
 
-                    Result.FailedReasonEnum.Forbidden =>
-                        StatusCode(StatusCodes.Status403Forbidden, result.Error),
-
-                    Result.FailedReasonEnum.Unauthorized =>
-                        Unauthorized(result.Error),
-
-                    _ =>
-                        BadRequest(result.Error)
-                };
-            }
-
-            return Ok(result.Value);
         }
 
         [HttpGet("requester")]
+        [Authorize(Roles = "Requester")]
+
         public async Task<ActionResult<RequesterDashboardResponse>> GetRequesterDashboard()
         {
             var result = await _service.GetRequesterDashboardAsync();
 
-            if (result.IsFailure)
-            {
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.NotFound =>
-                        NotFound(result.Error),
+            return HandleResult(result);
 
-                    Result.FailedReasonEnum.Forbidden =>
-                        StatusCode(StatusCodes.Status403Forbidden, result.Error),
-
-                    Result.FailedReasonEnum.Unauthorized =>
-                        Unauthorized(result.Error),
-
-                    _ =>
-                        BadRequest(result.Error)
-                };
-            }
-
-            return Ok(result.Value);
         }
     }
 }

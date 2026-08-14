@@ -1,14 +1,17 @@
 ﻿
+using LIMS_API.Controllers.Common;
 using LIMS_Application.Collection__Point.DTOs;
 using LIMS_Application.Collection__Point.Interfaces;
 using LIMS_Domain.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIMS_API.Controllers.Requester
 {
     [ApiController]
     [Route("api/admin/collection-points")]
-    public class CollectionPointsController : ControllerBase
+    [Authorize]
+    public class CollectionPointsController : BaseApiController
     {
 
         private readonly ICollectionPointService _collectionPointService;
@@ -22,14 +25,12 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<CollectionPointDto>>> GetAll()
+        public async Task<ActionResult<List<CollectionPointDto>>> GetAll()
         {
             var result = await _collectionPointService.GetAllAsync();
 
-            if(result.IsFailure)
-                return BadRequest(result.Value);
-            return Ok(result.Value);
-           
+            return HandleResult(result);
+
         }
 
         //====================================================
@@ -42,16 +43,7 @@ namespace LIMS_API.Controllers.Requester
 
             var result = await _collectionPointService.GetByIdAsync(id);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-
-            return Ok(result.Value);
-
+            return HandleResult(result);
         }
 
         //====================================================
@@ -59,41 +51,30 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpPost]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<CollectionPointDto>> Create(CreateCollectionPointRequest request)
         {
 
             var result = await _collectionPointService.CreateAsync(request);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.DbRestriction => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
-
-            return Ok(result.Value);
+            return HandleResult(result);
         }
 
-        //====================================================
-        // UPDATE
-        //====================================================
+            //====================================================
+            // UPDATE
+            //====================================================
 
-        [HttpPut("{id}")]
+            [HttpPut("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<ActionResult<CollectionPointDto>> Update(int id,UpdateCollectionPointRequest request)
         {
 
             var result = await _collectionPointService.UpdateAsync(id,request);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+            return HandleResult(result);
 
-            return Ok(result.Value);
         }
 
         //====================================================
@@ -101,19 +82,14 @@ namespace LIMS_API.Controllers.Requester
         //====================================================
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
+
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _collectionPointService.DeleteAsync(id);
 
-            if (result.IsFailure)
-                return result.Reason switch
-                {
-                    Result.FailedReasonEnum.Unauthorized => Unauthorized(result.Error),
-                    Result.FailedReasonEnum.NotFound => NotFound(result.Error),
-                    _ => BadRequest(result.Error)
-                };
+            return HandleResult(result);
 
-            return Ok(result.IsSuccess);
         }
     }
 }
