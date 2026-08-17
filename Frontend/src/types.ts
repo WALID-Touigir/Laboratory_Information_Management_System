@@ -104,6 +104,7 @@ export interface AnalysisParameter {
   expectedText?: string;
   unit?: string;
   measurementUnit?: string;
+  measurementUnitId?: number | null;
   analysisTypeId: number;
   displayOrder?: number;
 }

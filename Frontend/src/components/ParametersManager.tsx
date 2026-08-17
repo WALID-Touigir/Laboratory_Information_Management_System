@@ -24,6 +24,8 @@ interface ParametersManagerProps {
   parametersList: any[];
   setParametersList: React.Dispatch<React.SetStateAction<any[]>>;
   analysisTypesList: any[];
+  unitsList?: any[];
+  setUnitsList?: React.Dispatch<React.SetStateAction<any[]>>;
   addAuditLog: (action: string, entity: string) => void;
   navigateToItem: (type: 'product' | 'phase' | 'analysis-type' | 'parameter', itemId: string) => void;
 }
@@ -32,6 +34,8 @@ export default function ParametersManager({
   parametersList,
   setParametersList,
   analysisTypesList,
+  unitsList,
+  setUnitsList,
   addAuditLog,
   navigateToItem
 }: ParametersManagerProps) {
@@ -49,10 +53,41 @@ export default function ParametersManager({
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState<any>(null);
 
+  // Units States
+  const [localUnitsList, setLocalUnitsList] = useState<any[]>(unitsList || []);
+  const [isLoadingUnits, setIsLoadingUnits] = useState(false);
+  const [unitsError, setUnitsError] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!unitsList || unitsList.length === 0) {
+      const fetchUnits = async () => {
+        setIsLoadingUnits(true);
+        setUnitsError(null);
+        try {
+          const data = await administrationService.getMeasurementUnits();
+          if (data) {
+            setLocalUnitsList(data);
+            if (setUnitsList) setUnitsList(data);
+          }
+        } catch (err: any) {
+          console.error('Failed to load measurement units:', err);
+          setUnitsError('Failed to load measurement units');
+        } finally {
+          setIsLoadingUnits(false);
+        }
+      };
+      fetchUnits();
+    } else {
+      setLocalUnitsList(unitsList);
+    }
+  }, [unitsList]);
+
+  const activeUnits = unitsList && unitsList.length > 0 ? unitsList : localUnitsList;
+
   // Form States
   const [formName, setFormName] = useState('');
   const [formAnalysisTypeId, setFormAnalysisTypeId] = useState('');
-  const [formUnit, setFormUnit] = useState('%');
+  const [formMeasurementUnitId, setFormMeasurementUnitId] = useState<number | '' | null>('');
   const [formMinVal, setFormMinVal] = useState<number | ''>('');
   const [formMaxVal, setFormMaxVal] = useState<number | ''>('');
   const [formDisplayOrder, setFormDisplayOrder] = useState<number>(1);
@@ -151,11 +186,13 @@ export default function ParametersManager({
     }
 
     try {
+      const selectedUnit = activeUnits.find(u => Number(u.id) === Number(formMeasurementUnitId));
       const payload: any = {
         name: formName.trim(),
         analysisTypeId: Number(formAnalysisTypeId),
-        measurementUnit: formUnit,
-        unit: formUnit,
+        measurementUnitId: formMeasurementUnitId === '' || formMeasurementUnitId === null ? null : Number(formMeasurementUnitId),
+        measurementUnit: selectedUnit ? (selectedUnit.symbol || selectedUnit.name) : (formMeasurementUnitId ? String(formMeasurementUnitId) : null),
+        unit: selectedUnit ? (selectedUnit.symbol || selectedUnit.name) : (formMeasurementUnitId ? String(formMeasurementUnitId) : null),
         minimumValue: formMinVal === '' ? 0 : Number(formMinVal),
         minVal: formMinVal === '' ? 0 : Number(formMinVal),
         maximumValue: formMaxVal === '' ? 100 : Number(formMaxVal),
@@ -195,11 +232,13 @@ export default function ParametersManager({
     }
 
     try {
+      const selectedUnit = activeUnits.find(u => Number(u.id) === Number(formMeasurementUnitId));
       const payload: any = {
         name: formName.trim(),
         analysisTypeId: Number(formAnalysisTypeId),
-        measurementUnit: formUnit,
-        unit: formUnit,
+        measurementUnitId: formMeasurementUnitId === '' || formMeasurementUnitId === null ? null : Number(formMeasurementUnitId),
+        measurementUnit: selectedUnit ? (selectedUnit.symbol || selectedUnit.name) : (formMeasurementUnitId ? String(formMeasurementUnitId) : null),
+        unit: selectedUnit ? (selectedUnit.symbol || selectedUnit.name) : (formMeasurementUnitId ? String(formMeasurementUnitId) : null),
         minimumValue: formMinVal === '' ? 0 : Number(formMinVal),
         minVal: formMinVal === '' ? 0 : Number(formMinVal),
         maximumValue: formMaxVal === '' ? 100 : Number(formMaxVal),
@@ -232,7 +271,7 @@ export default function ParametersManager({
   const resetForm = () => {
     setFormName('');
     setFormAnalysisTypeId(analysisTypesList.length > 0 ? analysisTypesList[0].id : '');
-    setFormUnit('%');
+    setFormMeasurementUnitId('');
     setFormMinVal('');
     setFormMaxVal('');
     setFormDisplayOrder(parametersList.length + 1);
@@ -248,7 +287,17 @@ export default function ParametersManager({
     setEditItem(p);
     setFormAnalysisTypeId(p.analysisTypeId);
     setFormName(p.name);
-    setFormUnit(p.measurementUnit || p.unit || '%');
+    let matchedUnitId: number | '' = '';
+    if (p.measurementUnitId !== undefined && p.measurementUnitId !== null) {
+      matchedUnitId = Number(p.measurementUnitId);
+    } else if (p.measurementUnit || p.unit) {
+      const unitStr = (p.measurementUnit || p.unit).toLowerCase();
+      const found = activeUnits.find(u => (u.symbol && u.symbol.toLowerCase() === unitStr) || (u.name && u.name.toLowerCase() === unitStr));
+      if (found) {
+        matchedUnitId = Number(found.id);
+      }
+    }
+    setFormMeasurementUnitId(matchedUnitId);
     setFormMinVal(p.minimumValue !== undefined ? p.minimumValue : p.minVal);
     setFormMaxVal(p.maximumValue !== undefined ? p.maximumValue : p.maxVal);
     setFormDisplayOrder(p.displayOrder || 1);
@@ -591,18 +640,25 @@ export default function ParametersManager({
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-[#434655] uppercase block">Measurement Unit</label>
                     <select
-                      value={formUnit}
-                      onChange={(e) => setFormUnit(e.target.value)}
+                      value={formMeasurementUnitId}
+                      onChange={(e) => setFormMeasurementUnitId(e.target.value === '' ? '' : Number(e.target.value))}
+                      disabled={isLoadingUnits}
                       className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
                     >
-                      <option value="%">%</option>
-                      <option value="cfu/g">cfu/g</option>
-                      <option value="cP">cP</option>
-                      <option value="ppm">ppm</option>
-                      <option value="binary">binary</option>
-                      <option value="°C">°C</option>
-                      <option value="g/cm³">g/cm³</option>
-                      <option value="°T">°T</option>
+                      {isLoadingUnits ? (
+                        <option value="">Loading measurement units...</option>
+                      ) : unitsError ? (
+                        <option value="" className="text-red-600">Failed to load units</option>
+                      ) : (
+                        <>
+                          <option value="">No measurement unit</option>
+                          {activeUnits.map(unit => (
+                            <option key={unit.id} value={unit.id}>
+                              {unit.name} {unit.symbol ? `(${unit.symbol})` : ''}
+                            </option>
+                          ))}
+                        </>
+                      )}
                     </select>
                   </div>
 
@@ -714,18 +770,25 @@ export default function ParametersManager({
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-[#434655] uppercase block">Measurement Unit</label>
                     <select
-                      value={formUnit}
-                      onChange={(e) => setFormUnit(e.target.value)}
+                      value={formMeasurementUnitId}
+                      onChange={(e) => setFormMeasurementUnitId(e.target.value === '' ? '' : Number(e.target.value))}
+                      disabled={isLoadingUnits}
                       className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
                     >
-                      <option value="%">%</option>
-                      <option value="cfu/g">cfu/g</option>
-                      <option value="cP">cP</option>
-                      <option value="ppm">ppm</option>
-                      <option value="binary">binary</option>
-                      <option value="°C">°C</option>
-                      <option value="g/cm³">g/cm³</option>
-                      <option value="°T">°T</option>
+                      {isLoadingUnits ? (
+                        <option value="">Loading measurement units...</option>
+                      ) : unitsError ? (
+                        <option value="" className="text-red-600">Failed to load units</option>
+                      ) : (
+                        <>
+                          <option value="">No measurement unit</option>
+                          {activeUnits.map(unit => (
+                            <option key={unit.id} value={unit.id}>
+                              {unit.name} {unit.symbol ? `(${unit.symbol})` : ''}
+                            </option>
+                          ))}
+                        </>
+                      )}
                     </select>
                   </div>
 

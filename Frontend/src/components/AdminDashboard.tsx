@@ -149,12 +149,14 @@ export default function AdminDashboard({
           if (phases) setPhasesList(phases);
           if (params) setParametersList(params);
         } else if (activeTab === 'parameters') {
-          const [params, analysisTypes] = await Promise.all([
+          const [params, analysisTypes, units] = await Promise.all([
             administrationService.getAnalysisParameters(),
-            administrationService.getAnalysisTypes()
+            administrationService.getAnalysisTypes(),
+            administrationService.getMeasurementUnits()
           ]);
           if (params) setParametersList(params);
           if (analysisTypes) setAnalysisTypesList(analysisTypes);
+          if (units) setUnitsList(units);
         } else if (activeTab === 'laboratories') {
           const labs = await administrationService.getLaboratories();
           if (labs) setLaboratoriesList(labs);
@@ -272,6 +274,7 @@ export default function AdminDashboard({
           phasesList={phasesList}
           setPhasesList={setPhasesList}
           parametersList={parametersList}
+          setParametersList={setParametersList}
           addAuditLog={addAuditLog}
           navigateToItem={navigateToItem}
         />
@@ -283,6 +286,8 @@ export default function AdminDashboard({
           parametersList={parametersList}
           setParametersList={setParametersList}
           analysisTypesList={analysisTypesList}
+          unitsList={unitsList}
+          setUnitsList={setUnitsList}
           addAuditLog={addAuditLog}
           navigateToItem={navigateToItem}
         />

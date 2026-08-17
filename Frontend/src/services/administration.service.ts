@@ -164,8 +164,28 @@ export class AdministrationService {
 
   // Measurement Units CRUD
   async getMeasurementUnits(): Promise<MeasurementUnit[]> {
-    const response = await axiosInstance.get<MeasurementUnit[]>(API_ENDPOINTS.ADMINISTRATION.UNITS.GET_ALL);
-    return response.data;
+    try {
+      const response = await axiosInstance.get<any>(API_ENDPOINTS.ADMINISTRATION.UNITS.GET_ALL);
+      const data = response.data;
+      if (data && typeof data === 'object') {
+        if ('value' in data && Array.isArray((data as any).value)) {
+          return (data as any).value;
+        }
+        if ('isSuccess' in data && data.isSuccess && Array.isArray((data as any).value)) {
+          return (data as any).value;
+        }
+        if ('data' in data && Array.isArray((data as any).data)) {
+          return (data as any).data;
+        }
+      }
+      if (Array.isArray(data)) {
+        return data;
+      }
+      return [];
+    } catch (err) {
+      console.error('Failed to fetch measurement units:', err);
+      return [];
+    }
   }
   async createMeasurementUnit(unit: Omit<MeasurementUnit, 'id'>): Promise<MeasurementUnit> {
     const response = await axiosInstance.post<MeasurementUnit>(API_ENDPOINTS.ADMINISTRATION.UNITS.CREATE, unit);

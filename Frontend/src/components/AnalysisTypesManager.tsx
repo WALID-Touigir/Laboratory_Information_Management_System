@@ -27,6 +27,7 @@ interface AnalysisTypesManagerProps {
   phasesList: any[];
   setPhasesList: React.Dispatch<React.SetStateAction<any[]>>;
   parametersList: any[];
+  setParametersList?: React.Dispatch<React.SetStateAction<any[]>>;
   addAuditLog: (action: string, entity: string) => void;
   navigateToItem: (type: 'product' | 'phase' | 'analysis-type' | 'parameter', itemId: string) => void;
 }
@@ -37,6 +38,7 @@ export default function AnalysisTypesManager({
   phasesList,
   setPhasesList,
   parametersList,
+  setParametersList,
   addAuditLog,
   navigateToItem
 }: AnalysisTypesManagerProps) {
@@ -117,12 +119,14 @@ export default function AnalysisTypesManager({
 
   const fetchAnalysisTypesAndPhases = async () => {
     try {
-      const [atData, phasesData] = await Promise.all([
+      const [atData, phasesData, paramsData] = await Promise.all([
         administrationService.getAnalysisTypes(),
-        administrationService.getPhases()
+        administrationService.getPhases(),
+        administrationService.getAnalysisParameters()
       ]);
       if (atData) setAnalysisTypesList(atData);
       if (phasesData) setPhasesList(phasesData);
+      if (paramsData && setParametersList) setParametersList(paramsData);
     } catch (err) {
       console.error('Failed to reload analysis types and phases:', err);
     }
@@ -244,10 +248,19 @@ export default function AnalysisTypesManager({
       .map(ph => ph.id);
     setFormPhaseIds(associatedPhaseIds);
 
-    const associatedParams = parametersList.filter(
-      p => Number(p.analysisTypeId) === Number(at.id) || (at.parameterIds && at.parameterIds.includes(Number(p.id)))
-    );
-    setFormParameterIds(associatedParams.map(p => Number(p.id)));
+    let activeParamIds: number[] = [];
+    if (Array.isArray(at.parameterIds)) {
+      activeParamIds = at.parameterIds.map(Number);
+    } else if (Array.isArray(at.parametersIds)) {
+      activeParamIds = at.parametersIds.map(Number);
+    } else if (Array.isArray(at.parameters)) {
+      activeParamIds = at.parameters.map((p: any) => Number(p.id || p.parameterId));
+    } else {
+      activeParamIds = parametersList
+        .filter(p => Number(p.analysisTypeId) === Number(at.id))
+        .map(p => Number(p.id));
+    }
+    setFormParameterIds(activeParamIds);
 
     setFormError('');
   };
@@ -597,17 +610,20 @@ export default function AnalysisTypesManager({
                   <label className="text-[10px] font-bold text-[#434655] uppercase block">Associate Existing Analysis Parameters</label>
                   <div className="border border-[#c3c6d7] rounded-lg p-3 space-y-2 bg-gray-50/50 max-h-[140px] overflow-y-auto">
                     {parametersList.map((param) => {
-                      const isChecked = formParameterIds.includes(Number(param.id));
+                      const paramId = Number(param.id);
+                      const isChecked = formParameterIds.includes(paramId);
+                      const paramName = param.name || param.parameterName || 'Unnamed parameter';
+                      const paramUnit = param.unit || param.measurementUnit;
                       return (
                         <label key={param.id} className="flex items-center gap-2 cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={() => handleToggleParameter(Number(param.id))}
+                            onChange={() => handleToggleParameter(paramId)}
                             className="rounded border-[#c3c6d7] text-[#2563eb] focus:ring-0"
                           />
                           <span className="text-xs text-[#191b23] font-bold">
-                            {param.parameterName} ({param.unit || '—'})
+                            {paramName} {paramUnit ? `(${paramUnit})` : ''}
                           </span>
                         </label>
                       );
@@ -733,17 +749,20 @@ export default function AnalysisTypesManager({
                   <label className="text-[10px] font-bold text-[#434655] uppercase block">Associate Existing Analysis Parameters</label>
                   <div className="border border-[#c3c6d7] rounded-lg p-3 space-y-2 bg-gray-50/50 max-h-[140px] overflow-y-auto">
                     {parametersList.map((param) => {
-                      const isChecked = formParameterIds.includes(Number(param.id));
+                      const paramId = Number(param.id);
+                      const isChecked = formParameterIds.includes(paramId);
+                      const paramName = param.name || param.parameterName || 'Unnamed parameter';
+                      const paramUnit = param.unit || param.measurementUnit;
                       return (
                         <label key={param.id} className="flex items-center gap-2 cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={() => handleToggleParameter(Number(param.id))}
+                            onChange={() => handleToggleParameter(paramId)}
                             className="rounded border-[#c3c6d7] text-[#2563eb] focus:ring-0"
                           />
                           <span className="text-xs text-[#191b23] font-bold">
-                            {param.parameterName} ({param.unit || '—'})
+                            {paramName} {paramUnit ? `(${paramUnit})` : ''}
                           </span>
                         </label>
                       );
