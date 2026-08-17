@@ -66,6 +66,12 @@ export interface RequesterReportDetailDto {
   parameters: ReportParameterDto[];
 }
 
+export interface VerificationDto {
+  requestNumber: string;
+  issuedDate: string;
+  isVerified: boolean;
+}
+
 export interface ExportReportsRequestDto {
   fromDate?: string;
   toDate?: string;
@@ -203,6 +209,13 @@ export class ReportsService {
   }): Promise<RequesterReportsResponse> {
     const response = await axiosInstance.get<RequesterReportsResponse>(API_ENDPOINTS.REPORTS.GET_ALL, {
       params,
+    });
+    return response.data;
+  }
+
+  async verifyDocument(token: string): Promise<VerificationDto> {
+    const response = await axiosInstance.get<VerificationDto>(API_ENDPOINTS.REPORTS.VERIFY_DOCUMENT, {
+      params: { token },
     });
     return response.data;
   }

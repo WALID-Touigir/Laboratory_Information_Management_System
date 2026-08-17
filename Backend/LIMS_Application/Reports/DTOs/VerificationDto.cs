@@ -6,8 +6,8 @@ namespace LIMS_Application.Reports.DTOs
 {
     public class VerificationDto
     {
-        string RequestNumber { get; set; } = string.Empty;
-        DateTime IssuedDate { get; set; } 
-        bool IsVerified { get; set; }
+        public string RequestNumber { get; set; } = string.Empty;
+        public DateTime IssuedDate { get; set; } 
+        public bool IsVerified { get; set; }
     }
 }

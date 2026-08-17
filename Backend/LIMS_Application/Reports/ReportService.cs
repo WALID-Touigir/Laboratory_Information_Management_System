@@ -4,6 +4,7 @@ using System.Data;
 using System.Text;
 using LIMS_Application.Common.Interfaces;
 using LIMS_Application.Laboratory.Interfaces;
+using LIMS_Application.Reports.DTOs;
 using LIMS_Application.Reports.DTOs.laboratory;
 using LIMS_Application.Reports.DTOs.requester;
 using LIMS_Application.Reports.Interfaces;
@@ -42,6 +43,18 @@ namespace LIMS_Application.Reports
             _verificationBaseUrl = "http://localhost:5173/" ?? throw new InvalidOperationException( "Document verification base URL is not configured.");
         }
 
+
+        public async Task<Result<VerificationDto>> VerifyReport(string token)
+        {
+
+            if (string.IsNullOrEmpty(token) )   return Result<VerificationDto>.Failure("Invalid Token !", Result.FailedReasonEnum.Validation);
+
+            var result = await _laboratoryRepository.VerifyReport(token);
+
+            if (result is null) return Result<VerificationDto>.Failure("Unauthorized Report !", Result.FailedReasonEnum.Unauthorized);
+
+            return Result<VerificationDto>.Success(result);
+        }
 
         public async Task<Result<RequesterReportDto>> GetReportsAsync(string? search,int? productId,int? analysisTypeId,DateTime? fromDate,DateTime? toDate,int page,int pageSize)
         {

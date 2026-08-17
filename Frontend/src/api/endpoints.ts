@@ -34,6 +34,7 @@ export const API_ENDPOINTS = {
     GET_ALL: '/api/reports/requester',
     GET_BY_ID: (id: string) => `/api/reports/requester/${id}`,
     DOWNLOAD: (id: string) => `/api/reports/requester/${id}/certificate`,
+    VERIFY_DOCUMENT: '/api/reports/verifyDocument',
   },
   DASHBOARD: {
     REQUESTER: '/api/dashboard/requester',

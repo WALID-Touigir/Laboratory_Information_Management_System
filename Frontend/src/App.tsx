@@ -14,6 +14,7 @@ import RequesterDashboard from './components/RequesterDashboard';
 import LaboratoryDashboard from './components/LaboratoryDashboard';
 import AdminDashboard from './components/AdminDashboard';
 import ProfileView from './components/ProfileView';
+import DocumentVerificationView from './components/DocumentVerificationView';
 
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { sampleRequestService } from './services/sampleRequest.service';
@@ -232,6 +233,35 @@ function AppContent() {
       console.error("Error handling request creation callback:", e);
     }
   };
+
+  const [isVerificationPage, setIsVerificationPage] = useState(() => {
+    const path = window.location.pathname;
+    const hash = window.location.hash;
+    const search = window.location.search;
+    return path.includes('verify-document') || hash.includes('verify-document') || search.includes('token');
+  });
+
+  useEffect(() => {
+    const checkVerificationRoute = () => {
+      const path = window.location.pathname;
+      const hash = window.location.hash;
+      const search = window.location.search;
+      setIsVerificationPage(path.includes('verify-document') || hash.includes('verify-document') || search.includes('token'));
+    };
+
+    window.addEventListener('popstate', checkVerificationRoute);
+    window.addEventListener('hashchange', checkVerificationRoute);
+    checkVerificationRoute();
+
+    return () => {
+      window.removeEventListener('popstate', checkVerificationRoute);
+      window.removeEventListener('hashchange', checkVerificationRoute);
+    };
+  }, []);
+
+  if (isVerificationPage) {
+    return <DocumentVerificationView />;
+  }
 
   if (!currentUser) {
     return <LoginScreen onLoginSuccess={handleLoginSuccess} />;

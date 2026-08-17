@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Text;
 using LIMS_Application.Common.DTOs;
+using LIMS_Application.Reports.DTOs;
 using LIMS_Application.Reports.DTOs.laboratory;
 using LIMS_Application.Reports.Interfaces;
+using LIMS_Domain.Entities.Operational;
 using Microsoft.EntityFrameworkCore;
 using static LIMS_Domain.Enums.Enums;
 
@@ -17,6 +19,35 @@ namespace LIMS_Infrastructure.Persistence.Repositories
         {
             _context = context;
         }
+
+        public async Task<VerificationDto?> VerifyReport(string token)
+        {
+            var result = await _context.DocumentVerifications
+                .AsNoTracking()
+                .Where(dv => dv.VerificationToken.ToString() == token)
+                .Join(
+                    _context.SampleRequests,
+                    dv => dv.SampleRequestId,
+                    sr => sr.Id,
+                    (dv, sr) => new
+                    {
+                        RequestNumber = sr.RequestNumber,
+                        IssuedDate = dv.IssuedAt,
+                        IsVerified = !dv.IsRevoked
+                    })
+                .FirstOrDefaultAsync();
+
+            if (result == null)
+                return null;
+
+            return new VerificationDto
+            {
+                RequestNumber = result.RequestNumber,
+                IssuedDate = result.IssuedDate,
+                IsVerified = result.IsVerified
+            };
+        }
+
         public async Task<ReportsLookupsDto> GetLookupsAsync()
         {
             var products = await _context.Products
