@@ -30,7 +30,7 @@ namespace LIMS_Application.Users
         }
 
 
-        public async Task<Result<UserDto>> GetByPublicID(string publicID)
+        public async Task<Result<UserDto>> GetByPublicIdAsync(string publicID)
         {
 
             var user = await _repository.GetByPublicIdAsync(publicID);

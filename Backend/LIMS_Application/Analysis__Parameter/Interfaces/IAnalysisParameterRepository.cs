@@ -10,6 +10,7 @@ namespace LIMS_Application.Analysis__Parameter.Interfaces
         Task<List<AnalysisParameter>> GetAllAsync();
 
         Task<AnalysisParameter?> GetByIdAsync(int id);
+        Task<List<AnalysisParameter>> GetParametersByIdsAsync(List<int> parameterIds);
 
         Task<bool> ExistsAsync(int analysisTypeId, string name);
 

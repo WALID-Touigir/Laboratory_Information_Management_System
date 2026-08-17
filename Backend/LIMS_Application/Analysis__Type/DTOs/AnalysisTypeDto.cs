@@ -14,7 +14,9 @@ namespace LIMS_Application.Analysis__Type.DTOs
         public string? Description { get; set; }
 
         public List<int> PhaseIds { get; set; } = new();
+        public List<int> ParametersIDs { get; set; } = new();
 
         public DateTime CreatedAt { get; set; }
+
     }
 }

@@ -66,7 +66,7 @@ namespace LIMS_API.Controllers.Authentication
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var result = await _userService.GetByPublicID(userId!);
+            var result = await _userService.GetByPublicIdAsync(userId!);
 
             return HandleResult(result);
 

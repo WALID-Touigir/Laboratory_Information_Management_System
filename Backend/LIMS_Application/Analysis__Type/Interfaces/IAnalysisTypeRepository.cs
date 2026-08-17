@@ -1,4 +1,5 @@
-﻿using LIMS_Domain.Entities;
+﻿using LIMS_Application.Analysis__Type.DTOs;
+using LIMS_Domain.Entities;
 
 namespace LIMS_Application.Analysis__Type.Interfaces
 {
@@ -6,7 +7,10 @@ namespace LIMS_Application.Analysis__Type.Interfaces
     {
         Task<List<AnalysisType>> GetAllAsync();
 
+        Task<List<AnalysisTypeDto>> GetAllWithParametersAsync();
+
         Task<AnalysisType?> GetByIdAsync(int id);
+        Task<AnalysisTypeDto?> GetByIdWithParametersAsync(int id);
 
         Task<List<AnalysisType>> GetByPhaseAsync(int phaseId);
 

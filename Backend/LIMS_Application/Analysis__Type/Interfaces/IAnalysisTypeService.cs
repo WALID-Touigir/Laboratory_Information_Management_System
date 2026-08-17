@@ -7,9 +7,9 @@ namespace LIMS_Application.AnalysisTypes.Interfaces
     {
         Task<Result<List<AnalysisTypeCatalogDto>>> GetAllAnalysisCatalogAsync();
 
-        Task<Result<List<AnalysisTypeDto>>> GetAllAsync();
+        Task<Result<List<AnalysisTypeDto>>> GetAllWithParametersAsync();
 
-        Task<Result<AnalysisTypeDto>> GetByIdAsync(int id);
+        Task<Result<AnalysisTypeDto>> GetByIdWithParametersAsync(int id);
 
         Task<Result<AnalysisTypeDto>> CreateAsync(CreateAnalysisTypeRequest request);
 

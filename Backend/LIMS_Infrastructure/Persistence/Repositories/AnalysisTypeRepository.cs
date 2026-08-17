@@ -1,4 +1,5 @@
-﻿using LIMS_Application.Analysis__Type.Interfaces;
+﻿using LIMS_Application.Analysis__Type.DTOs;
+using LIMS_Application.Analysis__Type.Interfaces;
 using LIMS_Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,8 +18,57 @@ namespace LIMS_Infrastructure.Persistence.Repositories
         {
             return await _context.AnalysisTypes
                 .Include(x => x.PhaseAnalysisTypes)
+                .Include(x => x.AnalysisParameters)
                 .AsNoTracking()
                 .ToListAsync();
+        }
+        public async Task<List<AnalysisTypeDto>> GetAllWithParametersAsync()
+        {
+            return await _context.AnalysisTypes
+                .AsNoTracking()
+                .Select(x => new AnalysisTypeDto
+                {
+                    Id = x.Id,
+
+                    Name = x.Name,
+
+                    Description = x.Description,
+
+                    PhaseIds = x.PhaseAnalysisTypes
+                        .Select(p => p.ProductPhaseId)
+                        .ToList(),
+
+                    ParametersIDs = x.AnalysisParameters
+                        .Select(p => p.Id)
+                        .ToList(),
+
+                    CreatedAt = x.CreatedAt
+                })
+                .ToListAsync();
+        }
+
+
+        public async Task<AnalysisTypeDto?> GetByIdWithParametersAsync(int id)
+        {
+            return await _context.AnalysisTypes
+                .Where(x => x.Id == id)
+                .Select(x => new AnalysisTypeDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Description = x.Description,
+
+                    PhaseIds = x.PhaseAnalysisTypes
+                        .Select(p => p.ProductPhaseId)
+                        .ToList(),
+
+                    ParametersIDs = x.AnalysisParameters
+                        .Select(p => p.Id)
+                        .ToList(),
+
+                    CreatedAt = x.CreatedAt
+                })
+                .FirstOrDefaultAsync();
         }
 
         public async Task<AnalysisType?> GetByIdAsync(int id)

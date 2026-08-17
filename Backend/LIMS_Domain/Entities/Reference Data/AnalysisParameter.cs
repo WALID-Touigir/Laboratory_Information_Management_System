@@ -18,7 +18,7 @@ namespace LIMS_Domain.Entities
 
         // Foreign Keys
 
-        public int AnalysisTypeId { get; set; }
+        public int? AnalysisTypeId { get; set; }
 
         public int? MeasurementUnitId { get; set; }
 

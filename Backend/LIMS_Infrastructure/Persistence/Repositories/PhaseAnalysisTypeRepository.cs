@@ -1,4 +1,5 @@
-﻿using LIMS_Application.Phase__AnalysisType.Interfaces;
+﻿using LIMS_Application.Analysis__Type.DTOs;
+using LIMS_Application.Phase__AnalysisType.Interfaces;
 using LIMS_Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +16,31 @@ namespace LIMS_Infrastructure.Persistence.Repositories
             _context = context;
         }
 
+        public async Task<List<AnalysisTypeDto>> GetAnalysisTypeByPhaseIdAsync(int phaseId)
+        {
+            return await _context.PhaseAnalysisTypes
+                .Where(x => x.ProductPhaseId == phaseId)
+                .Select(x => new AnalysisTypeDto
+                {
+                    Id = x.AnalysisType.Id,
 
+                    Name = x.AnalysisType.Name,
+
+                    Description = x.AnalysisType.Description,
+
+                    PhaseIds = x.AnalysisType.PhaseAnalysisTypes
+                        .Select(p => p.ProductPhaseId)
+                        .ToList(),
+
+                    ParametersIDs = x.AnalysisType.AnalysisParameters
+                        .Select(p => p.Id)
+                        .ToList(),
+
+                    CreatedAt = x.AnalysisType.CreatedAt
+                })
+                .AsNoTracking()
+                .ToListAsync();
+        }
 
         public async Task<List<PhaseAnalysisType>> GetByAnalysisTypeIdAsync(
             int analysisTypeId)

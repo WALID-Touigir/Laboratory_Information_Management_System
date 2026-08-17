@@ -38,7 +38,7 @@ namespace LIMS_API.Controllers.Admin
         public async Task<ActionResult<List<AnalysisTypeDto>>> GetAll()
         {
 
-            var result = await _analysisTypeService.GetAllAsync();
+            var result = await _analysisTypeService.GetAllWithParametersAsync();
 
             return HandleResult(result);
         }
@@ -52,7 +52,7 @@ namespace LIMS_API.Controllers.Admin
         public async Task<ActionResult<AnalysisTypeDto>> GetById(int id)
         {
 
-            var result = await _analysisTypeService.GetByIdAsync(id);
+            var result = await _analysisTypeService.GetByIdWithParametersAsync(id);
 
             return HandleResult(result);
         }

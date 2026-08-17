@@ -22,6 +22,12 @@ namespace LIMS_Infrastructure.Persistence.Repositories
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();
         }
+        public async Task<List<AnalysisParameter>> GetParametersByIdsAsync(List<int> parameterIds)
+        {
+            return await _context.AnalysisParameters
+                .Where(x => parameterIds.Contains(x.Id))
+                .ToListAsync();
+        }
         public async Task<List<AnalysisParameter>> GetAllAsync()
         {
             return await _context.AnalysisParameters

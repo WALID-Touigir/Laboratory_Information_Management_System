@@ -11,7 +11,7 @@ namespace LIMS_Application.Analysis__Parameter.DTOs
 
         public string Name { get; set; } = string.Empty;
 
-        public int AnalysisTypeId { get; set; }
+        public int? AnalysisTypeId { get; set; }
 
         public string UnitSymbole { get; set; } = string.Empty;
 

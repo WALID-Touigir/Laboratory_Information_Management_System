@@ -12,7 +12,7 @@ namespace LIMS_Application.Users.Interfaces
 
         Task<Result<List<UserDto>>> GetAll();
 
-        Task<Result<UserDto>> GetByPublicID(string publicID);
+        Task<Result<UserDto>> GetByPublicIdAsync(string publicID);
 
         Task<Result <UserDto>> Create(CreateUserDto user);
 
