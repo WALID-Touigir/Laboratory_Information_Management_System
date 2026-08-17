@@ -24,22 +24,6 @@ export class SampleRequestService {
     return response.data;
   }
 
-  async updateStatus(id: string, status: LabRequestStatus): Promise<LabRequest> {
-    const response = await axiosInstance.patch<LabRequest>(
-      API_ENDPOINTS.SAMPLE_REQUESTS.UPDATE_STATUS(id),
-      { status } as UpdateSampleRequest
-    );
-    return response.data;
-  }
-
-  async bulkUpdateStatus(ids: string[], status: LabRequestStatus): Promise<LabRequest[]> {
-    const response = await axiosInstance.post<LabRequest[]>(
-      API_ENDPOINTS.SAMPLE_REQUESTS.BULK_UPDATE_STATUS,
-      { ids, status }
-    );
-    return response.data;
-  }
-
   async delete(id: string): Promise<void> {
     await axiosInstance.delete(API_ENDPOINTS.SAMPLE_REQUESTS.DELETE(id));
   }

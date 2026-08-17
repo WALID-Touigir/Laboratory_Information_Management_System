@@ -9,7 +9,6 @@ import {
   FlaskConical,
   Package,
   BarChart3,
-  Cpu,
   UserCheck,
   Users,
   Layers,
@@ -70,7 +69,6 @@ export default function Sidebar({
 
   const adminNavInfra = [
     { id: 'laboratories', name: 'Laboratories', icon: Building },
-    { id: 'equipments', name: 'Equipments', icon: Cpu },
     { id: 'measurement', name: 'Measurement Units', icon: Ruler },
     { id: 'collection', name: 'Collection Points', icon: MapPin }
   ];

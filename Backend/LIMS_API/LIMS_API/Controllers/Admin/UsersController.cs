@@ -25,8 +25,7 @@ namespace LIMS_API.Controllers.Admin
         [HttpGet]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetAll()
         {
-
-            return Ok(_userService.GetAll());
+            return Ok(await _userService.GetAll());
         }
 
 

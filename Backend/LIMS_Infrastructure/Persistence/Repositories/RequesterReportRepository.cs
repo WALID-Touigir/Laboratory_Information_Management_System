@@ -776,7 +776,7 @@ namespace LIMS_Infrastructure.Persistence.Repositories
                             reader["LaboratoryName"]?.ToString()
                             ?? string.Empty,
 
-                        // SQL Server returns "Urgent", "Normal", etc.
+                        // SQL Server returns "High", "Normal", etc.
                         Priority =
                             ParseEnum<enRequestPriority>(
                                 reader["Priority"]),

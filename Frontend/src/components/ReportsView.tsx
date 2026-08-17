@@ -563,13 +563,23 @@ export default function ReportsView({ role, currentUser, setActiveTab }: Reports
                       >
                         View Report
                       </button>
-                      <button
-                        onClick={() => handleDownloadPDF(rep.id)}
-                        className="p-1.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 border border-[#c3c6d7] text-[#737686] rounded-lg transition-all shadow-sm"
-                        title="Download PDF"
-                      >
-                        <FileDown className="w-4 h-4" />
-                      </button>
+                      {(() => {
+                        const isCompleted = rep.status === 'Completed';
+                        return (
+                          <button
+                            disabled={!isCompleted}
+                            onClick={() => handleDownloadPDF(rep.id)}
+                            className={`p-1.5 border rounded-lg transition-all shadow-sm ${
+                              isCompleted
+                                ? 'bg-white hover:bg-emerald-50 hover:text-emerald-700 border-[#c3c6d7] text-[#737686] cursor-pointer'
+                                : 'bg-gray-100 border-gray-200 text-gray-300 cursor-not-allowed opacity-40'
+                            }`}
+                            title={isCompleted ? "Download PDF" : `Download available only for Completed requests (Current status: ${rep.status})`}
+                          >
+                            <FileDown className="w-4 h-4" />
+                          </button>
+                        );
+                      })()}
                     </td>
                   </tr>
                 ))}
@@ -756,7 +766,7 @@ export default function ReportsView({ role, currentUser, setActiveTab }: Reports
 
             {/* Modal Footer */}
             <div className="px-6 py-4 border-t border-[#c3c6d7]/30 bg-[#f3f3fe]/40 flex gap-3">
-              {reportDetail && (
+              {reportDetail && reportDetail.status === 'Completed' && (
                 <button
                   onClick={() => handleDownloadPDF(reportDetail.id)}
                   className="px-4 py-2 bg-[#2563eb] text-white hover:bg-[#004ac6] font-bold text-xs rounded-lg flex-1 flex items-center justify-center gap-1.5 transition-all shadow-md"

@@ -17,7 +17,6 @@ import {
   Layers,
   ClipboardList,
   Building,
-  Cpu,
   MapPin,
   ChevronRight,
   ChevronLeft,
@@ -40,7 +39,7 @@ import {
   ArrowUpDown,
   Sliders
 } from 'lucide-react';
-import { AdminLog, ProductSpec, LimsUser, Equipment } from '../types';
+import { AdminLog, ProductSpec, LimsUser } from '../types';
 import { administrationService } from '../services/administration.service';
 import { analyticsService, AdminDashboardData } from '../services/analytics.service';
 
@@ -51,7 +50,6 @@ import PhasesManager from './PhasesManager';
 import AnalysisTypesManager from './AnalysisTypesManager';
 import ParametersManager from './ParametersManager';
 import LaboratoriesManager from './LaboratoriesManager';
-import EquipmentsManager from './EquipmentsManager';
 import MeasurementUnitsManager from './MeasurementUnitsManager';
 import CollectionPointsManager from './CollectionPointsManager';
 
@@ -100,7 +98,6 @@ export default function AdminDashboard({
   const [analysisTypesList, setAnalysisTypesList] = useState<any[]>([]);
   const [parametersList, setParametersList] = useState<any[]>([]);
   const [laboratoriesList, setLaboratoriesList] = useState<any[]>([]);
-  const [instrumentsList, setInstrumentsList] = useState<Equipment[]>([]);
   const [unitsList, setUnitsList] = useState<any[]>([]);
   const [collectionPointsList, setCollectionPointsList] = useState<any[]>([]);
   const [printersList, setPrintersList] = useState([
@@ -123,7 +120,7 @@ export default function AdminDashboard({
       try {
         if (activeTab === 'users') {
           const data = await administrationService.getUsers();
-          if (data) setUsersList(data);
+          setUsersList(Array.isArray(data) ? data : []);
         } else if (activeTab === 'products') {
           const [products, phases, analysisTypes] = await Promise.all([
             administrationService.getProducts(),
@@ -161,9 +158,6 @@ export default function AdminDashboard({
         } else if (activeTab === 'laboratories') {
           const labs = await administrationService.getLaboratories();
           if (labs) setLaboratoriesList(labs);
-        } else if (activeTab === 'equipments') {
-          const eqs = await administrationService.getEquipment();
-          if (eqs) setInstrumentsList(eqs);
         } else if (activeTab === 'measurement') {
           const units = await administrationService.getMeasurementUnits();
           if (units) setUnitsList(units);
@@ -207,7 +201,6 @@ export default function AdminDashboard({
     if (listName === 'phases') setPhasesList(phasesList.filter(i => i.id !== id));
     if (listName === 'analysis-types') setAnalysisTypesList(analysisTypesList.filter(i => i.id !== id));
     if (listName === 'laboratories') setLaboratoriesList(laboratoriesList.filter(i => i.id !== id));
-    if (listName === 'instruments') setInstrumentsList(instrumentsList.filter(i => i.id !== id));
     if (listName === 'units') setUnitsList(unitsList.filter(i => i.id !== id));
     if (listName === 'collection') setCollectionPointsList(collectionPointsList.filter(i => i.id !== id));
     if (listName === 'printers') setPrintersList(printersList.filter(i => i.id !== id));
@@ -300,15 +293,6 @@ export default function AdminDashboard({
         <LaboratoriesManager
           laboratoriesList={laboratoriesList}
           setLaboratoriesList={setLaboratoriesList}
-          addAuditLog={addAuditLog}
-        />
-      )}
-
-      {/* 6. EQUIPMENTS PANEL */}
-      {activeTab === 'equipments' && (
-        <EquipmentsManager
-          instrumentsList={instrumentsList}
-          setInstrumentsList={setInstrumentsList}
           addAuditLog={addAuditLog}
         />
       )}
@@ -607,8 +591,6 @@ export default function AdminDashboard({
                           <ClipboardList className="w-5 h-5" />
                         ) : spec.name.includes('Laboratories') ? (
                           <Building className="w-5 h-5" />
-                        ) : spec.name.includes('Equipments') ? (
-                          <Cpu className="w-5 h-5" />
                         ) : spec.name.includes('Units') ? (
                           <Ruler className="w-5 h-5" />
                         ) : (

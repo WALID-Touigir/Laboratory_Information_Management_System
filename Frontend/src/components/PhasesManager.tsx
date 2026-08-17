@@ -54,7 +54,6 @@ export default function PhasesManager({
 
   // Form States
   const [formName, setFormName] = useState('');
-  const [formCode, setFormCode] = useState('');
   const [formProductId, setFormProductId] = useState<string | number>('');
   const [formDesc, setFormDesc] = useState('');
   const [formAnalysisTypeIds, setFormAnalysisTypeIds] = useState<any[]>([]);
@@ -137,11 +136,6 @@ export default function PhasesManager({
       return;
     }
 
-    if (!formCode.trim()) {
-      setFormError('Configuration Error: Phase Code is required.');
-      return;
-    }
-
     const selectedProduct = productsList.find(p => Number(p.id) === Number(formProductId));
     if (!selectedProduct) {
       setFormError('Configuration Error: Parent product spec not found.');
@@ -164,7 +158,6 @@ export default function PhasesManager({
       const payload = {
         productId: Number(formProductId),
         name: formName.trim(),
-        code: formCode.trim().toUpperCase(),
         description: formDesc.trim(),
         analysisTypeIds: formAnalysisTypeIds.map(Number)
       };
@@ -186,11 +179,6 @@ export default function PhasesManager({
 
     if (!formProductId) {
       setFormError('Configuration Error: Please select a parent product.');
-      return;
-    }
-
-    if (!formCode.trim()) {
-      setFormError('Configuration Error: Phase Code is required.');
       return;
     }
 
@@ -217,7 +205,6 @@ export default function PhasesManager({
       const payload = {
         productId: Number(formProductId),
         name: formName.trim(),
-        code: formCode.trim().toUpperCase(),
         description: formDesc.trim(),
         analysisTypeIds: formAnalysisTypeIds.map(Number)
       };
@@ -248,7 +235,6 @@ export default function PhasesManager({
 
   const resetForm = () => {
     setFormName('');
-    setFormCode('');
     setFormProductId(productsList.length > 0 ? productsList[0].id : '');
     setFormDesc('');
     setFormAnalysisTypeIds([]);
@@ -267,7 +253,6 @@ export default function PhasesManager({
     const parentProduct = productsList.find(p => Number(p.id) === Number(ph.productId));
     setFormProductId(parentProduct ? parentProduct.id : '');
     setFormName(ph.name);
-    setFormCode(ph.code || '');
     setFormDesc(ph.description || '');
     setFormAnalysisTypeIds(ph.analysisTypeIds ? ph.analysisTypeIds.map(Number) : []);
     setFormError('');
@@ -623,20 +608,9 @@ export default function PhasesManager({
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Phase Code (Required)</label>
-                  <input
-                    required
-                    type="text"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
-                    placeholder="e.g. PKG, PAST, RAW"
-                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
-                  />
-                </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Phase Description</label>
+                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Phase Step Summary Description</label>
                   <textarea
                     rows={2}
                     value={formDesc}
@@ -728,18 +702,6 @@ export default function PhasesManager({
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="e.g. Pasteurization, API Raw Material"
-                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Phase Code (Required)</label>
-                  <input
-                    required
-                    type="text"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
-                    placeholder="e.g. PKG, PAST, RAW"
                     className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
                   />
                 </div>

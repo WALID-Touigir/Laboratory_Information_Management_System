@@ -121,8 +121,9 @@ export default function LaboratoryDashboard({
   useEffect(() => {
     const loadInstruments = async () => {
       try {
-        const data = await administrationService.getEquipment();
-        setInstruments(data.map((eq: any, idx) => ({
+        const getEq = (administrationService as any).getEquipment;
+        const data = getEq ? await getEq() : [];
+        setInstruments((data || []).map((eq: any, idx: number) => ({
           id: String(eq.id) || `EQ-${idx}`,
           name: eq.name,
           type: eq.model || 'Spectrometer',

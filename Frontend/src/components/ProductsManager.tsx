@@ -127,23 +127,18 @@ export default function ProductsManager({
     e.preventDefault();
     setFormError('');
 
-    // Duplicate Check: Code or Name
+    // Duplicate Check: Name
     const nameExists = productsList.some(p => p.name.toLowerCase() === formName.trim().toLowerCase());
-    const codeExists = productsList.some(p => p.code.toLowerCase() === formCode.trim().toLowerCase());
 
     if (nameExists) {
       setFormError(`Conflict Detected: A product with name "${formName}" already exists.`);
-      return;
-    }
-    if (codeExists) {
-      setFormError(`Conflict Detected: A product with code "${formCode}" already exists.`);
       return;
     }
 
     try {
       const payload: any = {
         name: formName.trim(),
-        code: formCode.trim().toUpperCase(),
+        code: formCode.trim(),
         category: formCategory,
         description: formDesc.trim(),
         createdAt: new Date().toISOString().split('T')[0]
@@ -177,11 +172,12 @@ export default function ProductsManager({
     try {
       const payload: any = {
         name: formName.trim(),
+        code: formCode.trim(),
         description: formDesc.trim()
       };
 
       await administrationService.updateProduct(Number(editItem.id) || editItem.id, payload);
-      addAuditLog('Updated Product Spec', `Product: ${formName}`);
+      addAuditLog('Updated Product Spec', `Product: ${formName} (${formCode})`);
       await fetchProducts();
       setEditItem(null);
       resetForm();
@@ -218,7 +214,7 @@ export default function ProductsManager({
   const openEdit = (prod: any) => {
     setEditItem(prod);
     setFormName(prod.name);
-    setFormCode(prod.code);
+    setFormCode(prod.code || '');
     setFormCategory(prod.category);
     setFormDesc(prod.description || '');
     setFormError('');
@@ -556,12 +552,14 @@ export default function ProductsManager({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Manufacturing Code (Locked)</label>
+                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Unique Code</label>
                   <input
-                    disabled
+                    required
                     type="text"
                     value={formCode}
-                    className="w-full bg-gray-50 border border-[#c3c6d7] text-gray-400 rounded-lg px-3 py-1.5 text-xs font-mono"
+                    onChange={(e) => setFormCode(e.target.value)}
+                    placeholder="e.g. YG001"
+                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
                   />
                 </div>
 
@@ -638,16 +636,18 @@ export default function ProductsManager({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Manufacturing Code (Unique)</label>
+                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Unique Code</label>
                   <input
                     required
                     type="text"
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value)}
-                    placeholder="e.g. WM-MILK, AMX-API"
-                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs font-mono focus:ring-1 focus:ring-[#2563eb]"
+                    placeholder="e.g. YG001"
+                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
                   />
                 </div>
+
+
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold text-[#434655] uppercase block">Product Catalog Category</label>

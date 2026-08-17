@@ -72,7 +72,8 @@ export interface AdminLog {
 export interface Product {
   id: number;
   name: string;
-  batchNumber: string;
+  code: string;
+  batchNumber?: string;
   description: string;
 }
 
@@ -94,38 +95,38 @@ export interface AnalysisType {
 export interface AnalysisParameter {
   id: number;
   name: string;
-  range: string;
+  range?: string;
   minVal?: number;
   maxVal?: number;
-  isNumeric: boolean;
+  minimumValue?: number;
+  maximumValue?: number;
+  isNumeric?: boolean;
   expectedText?: string;
   unit?: string;
+  measurementUnit?: string;
   analysisTypeId: number;
+  displayOrder?: number;
 }
 
 export interface Laboratory {
   id: number;
   name: string;
-  code: string;
-}
-
-export interface Equipment {
-  id: number;
-  name: string;
-  model?: string;
-  status?: string;
+  code?: string;
+  description?: string;
 }
 
 export interface MeasurementUnit {
   id: number;
   name: string;
   symbol: string;
+  description?: string;
 }
 
 export interface CollectionPoint {
   id: number;
   name: string;
-  code: string;
+  code?: string;
+  isActive?: boolean;
 }
 
 export interface Instrument {
@@ -141,6 +142,13 @@ export interface EnvironmentalMetric {
   targetMin: number;
   targetMax: number;
   unit: string;
+}
+
+export interface ApiResult<T> {
+  value: T;
+  isSuccess: boolean;
+  isFailure: boolean;
+  error: string | null;
 }
 
 export interface ProductSpec {

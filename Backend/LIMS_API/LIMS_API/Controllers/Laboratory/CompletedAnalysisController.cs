@@ -8,7 +8,7 @@ namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/completed-analyses")]
-    [Authorize(Roles = "laboratory")]
+    [Authorize(Roles = "Laboratory")]
 
     public class CompletedAnalysisController : BaseApiController
     {

@@ -61,9 +61,10 @@ export default function UsersManager({
   const fetchUsers = async () => {
     try {
       const data = await administrationService.getUsers();
-      if (data) setUsersList(data);
+      setUsersList(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to reload users:', err);
+      setUsersList([]);
     }
   };
 
@@ -79,8 +80,10 @@ export default function UsersManager({
   };
 
   // Filter, Search, and Sort Logic
-  const filteredUsers = usersList
+  const safeUsersList = Array.isArray(usersList) ? usersList : [];
+  const filteredUsers = safeUsersList
     .filter(u => {
+      if (!u) return false;
       const query = search.toLowerCase();
       const matchesSearch =
         (u.fullName && u.fullName.toLowerCase().includes(query)) ||
@@ -88,20 +91,23 @@ export default function UsersManager({
         (u.title && u.title.toLowerCase().includes(query)) ||
         (u.department && u.department.toLowerCase().includes(query));
 
-      const matchesRole = roleFilter === 'all' || u.role?.toLowerCase() === roleFilter.toLowerCase();
+      const matchesRole = roleFilter === 'all' || (u.role && u.role.toLowerCase() === roleFilter.toLowerCase());
       const matchesStatus = statusFilter === 'all' || 
         (statusFilter === 'Active' ? u.isActive === true : u.isActive === false);
 
       return matchesSearch && matchesRole && matchesStatus;
     })
     .sort((a, b) => {
-      let valA = a[sortField] ?? '';
-      let valB = b[sortField] ?? '';
+      let valA = a?.[sortField] ?? '';
+      let valB = b?.[sortField] ?? '';
       
       if (sortField === 'status') {
-        valA = a.isActive ? 'Active' : 'Inactive';
-        valB = b.isActive ? 'Active' : 'Inactive';
+        valA = a?.isActive ? 'Active' : 'Inactive';
+        valB = b?.isActive ? 'Active' : 'Inactive';
       }
+
+      if (valA === null || valA === undefined) valA = '';
+      if (valB === null || valB === undefined) valB = '';
 
       if (valA.toString().toLowerCase() < valB.toString().toLowerCase()) return sortDir === 'asc' ? -1 : 1;
       if (valA.toString().toLowerCase() > valB.toString().toLowerCase()) return sortDir === 'asc' ? 1 : -1;
@@ -119,7 +125,7 @@ export default function UsersManager({
     setFormError('');
 
     // Duplicate Prevention Check
-    const exists = usersList.some(u => u.email.toLowerCase() === formEmail.trim().toLowerCase());
+    const exists = safeUsersList.some(u => u.email.toLowerCase() === formEmail.trim().toLowerCase());
     if (exists) {
       setFormError(`Conflict Detected: An account with email "${formEmail}" is already registered.`);
       return;
@@ -155,7 +161,7 @@ export default function UsersManager({
     setFormError('');
 
     // Duplicate Prevention Check (excluding itself)
-    const exists = usersList.some(
+    const exists = safeUsersList.some(
       u => u.id !== editItem.id && u.email.toLowerCase() === formEmail.trim().toLowerCase()
     );
     if (exists) {

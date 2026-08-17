@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, BarChart3, FileText, CheckCircle, Download, ChevronLeft, ChevronRight, ArrowUpDown, X, Loader2, Award, Clock, AlertTriangle, CheckSquare } from 'lucide-react';
 import { getStatusStyles } from './labData';
+import { formatRequestDate } from '../../utils/formatters';
 import { 
   reportsService, 
   ReportsLookupsDto, 
@@ -160,11 +161,16 @@ export default function LabReportsView({ addToast }: LabReportsViewProps) {
     setPage(1);
   };
 
-  const handleDownloadCertificate = async (requestId: string) => {
-    setDownloadingId(requestId);
+  const handleDownloadCertificate = async (requestNumber: string) => {
+    if (!requestNumber || requestNumber === 'undefined' || requestNumber === 'null') {
+      console.error("[LabReportsView] Attempted to download certificate with invalid request number:", requestNumber);
+      addToast?.('error', 'Cannot download certificate: Request number is missing or invalid.');
+      return;
+    }
+    setDownloadingId(requestNumber);
     try {
-      await reportsService.downloadReportCertificate(requestId);
-      addToast?.('success', `Certificate downloaded successfully for ${requestId}.`);
+      await reportsService.downloadReportCertificate(requestNumber);
+      addToast?.('success', `Certificate downloaded successfully for ${requestNumber}.`);
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || "Failed to download Certificate of Analysis.";
       addToast?.('error', msg);
@@ -514,47 +520,50 @@ export default function LabReportsView({ addToast }: LabReportsViewProps) {
                   </td>
                 </tr>
               ) : (
-                archiveReports.map(item => (
-                  <tr
-                    key={item.id}
-                    onClick={() => setViewingRequestId(item.requestId)}
-                    className="hover:bg-[#ededf9]/20 transition-all cursor-pointer"
-                  >
-                    <td className="px-6 py-4 font-mono font-bold text-[#004ac6]">{item.requestId}</td>
-                    <td className="px-6 py-4 font-mono font-semibold text-gray-700">{item.reportNumber}</td>
-                    <td className="px-6 py-4 font-bold text-[#191b23]">{item.productName}</td>
-                    <td className="px-6 py-4 text-[#434655]">{item.analysisTypeName}</td>
-                    <td className="px-6 py-4 text-[#434655]">{item.laboratoryName}</td>
-                    <td className="px-6 py-4 text-[#434655]">{item.completedDate ? new Date(item.completedDate).toLocaleDateString() : '—'}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusStyles(item.status)}`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => setViewingRequestId(item.requestId)}
-                          className="px-2.5 py-1.5 bg-[#f3f3fe] border border-[#c3c6d7] text-xs font-bold text-gray-700 hover:bg-[#dce2f3] rounded-lg transition-all cursor-pointer"
-                        >
-                          View Details
-                        </button>
-                        <button
-                          disabled={downloadingId === item.requestId}
-                          onClick={() => handleDownloadCertificate(item.requestId)}
-                          className="bg-white border border-[#c3c6d7] hover:bg-gray-50 text-[#191b23] font-bold text-xs px-2.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                        >
-                          {downloadingId === item.requestId ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
-                          ) : (
-                            <FileText className="w-3.5 h-3.5 text-blue-600" />
-                          )}
-                          <span>PDF</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                archiveReports.map(item => {
+                  const reqNo = item.requestNumber || item.requestId;
+                  return (
+                    <tr
+                      key={item.id}
+                      onClick={() => setViewingRequestId(reqNo)}
+                      className="hover:bg-[#ededf9]/20 transition-all cursor-pointer"
+                    >
+                      <td className="px-6 py-4 font-mono font-bold text-[#004ac6]">{reqNo}</td>
+                      <td className="px-6 py-4 font-mono font-semibold text-gray-700">{item.reportNumber}</td>
+                      <td className="px-6 py-4 font-bold text-[#191b23]">{item.productName}</td>
+                      <td className="px-6 py-4 text-[#434655]">{item.analysisTypeName}</td>
+                      <td className="px-6 py-4 text-[#434655]">{item.laboratoryName}</td>
+                      <td className="px-6 py-4 text-[#434655]">{item.completedDate ? new Date(item.completedDate).toLocaleDateString() : '—'}</td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusStyles(item.status)}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => setViewingRequestId(reqNo)}
+                            className="px-2.5 py-1.5 bg-[#f3f3fe] border border-[#c3c6d7] text-xs font-bold text-gray-700 hover:bg-[#dce2f3] rounded-lg transition-all cursor-pointer"
+                          >
+                            View Details
+                          </button>
+                          <button
+                            disabled={downloadingId === reqNo}
+                            onClick={() => handleDownloadCertificate(reqNo)}
+                            className="bg-white border border-[#c3c6d7] hover:bg-gray-50 text-[#191b23] font-bold text-xs px-2.5 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            {downloadingId === reqNo ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                            ) : (
+                              <FileText className="w-3.5 h-3.5 text-blue-600" />
+                            )}
+                            <span>PDF</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -622,17 +631,40 @@ export default function LabReportsView({ addToast }: LabReportsViewProps) {
                   Loading report inspection details DTO from backend...
                 </div>
               ) : details ? (
-                <div className="space-y-6">
-                  {/* Summary Grid */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#f8f9fc] p-4 rounded-xl border border-[#c3c6d7]/50 text-xs">
-                    <div>
-                      <span className="text-[10px] font-bold text-[#737686] uppercase">Request Ref</span>
-                      <p className="font-bold text-[#004ac6] font-mono mt-0.5">{details.requestId}</p>
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold text-[#737686] uppercase">Report Number</span>
-                      <p className="font-bold text-[#191b23] font-mono mt-0.5">{details.reportNumber}</p>
-                    </div>
+                (() => {
+                  const detailsReqNo = details.requestNumber || details.requestId || viewingRequestId;
+                  return (
+                    <div className="space-y-6">
+                      {/* Results Summary Banner */}
+                      {details.resultsSummary && (
+                        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1">
+                          <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Results Summary (Backend Source of Truth)</span>
+                          <p className="text-sm font-black text-emerald-900">{details.resultsSummary}</p>
+                        </div>
+                      )}
+
+                      {/* Summary Grid */}
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#f8f9fc] p-4 rounded-xl border border-[#c3c6d7]/50 text-xs">
+                        <div>
+                          <span className="text-[10px] font-bold text-[#737686] uppercase">Request Ref</span>
+                          <p className="font-bold text-[#004ac6] font-mono mt-0.5">{detailsReqNo}</p>
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-bold text-[#737686] uppercase">Report Number</span>
+                          <p className="font-bold text-[#191b23] font-mono mt-0.5">{details.reportNumber}</p>
+                        </div>
+                        {details.requesterName && (
+                          <div>
+                            <span className="text-[10px] font-bold text-[#737686] uppercase">Requester</span>
+                            <p className="font-bold text-[#191b23] mt-0.5">{details.requesterName}</p>
+                          </div>
+                        )}
+                        {details.priority && (
+                          <div>
+                            <span className="text-[10px] font-bold text-[#737686] uppercase">Priority</span>
+                            <p className="font-bold text-[#191b23] mt-0.5">{details.priority}</p>
+                          </div>
+                        )}
                     <div>
                       <span className="text-[10px] font-bold text-[#737686] uppercase">Product Name</span>
                       <p className="font-bold text-[#191b23] mt-0.5">{details.productName}</p>
@@ -663,15 +695,15 @@ export default function LabReportsView({ addToast }: LabReportsViewProps) {
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#737686] uppercase">Request Date</span>
-                      <p className="font-medium text-[#434655] mt-0.5">{details.requestDate ? new Date(details.requestDate).toLocaleDateString() : '—'}</p>
+                      <p className="font-medium text-[#434655] mt-0.5">{formatRequestDate(details.requestDate)}</p>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#737686] uppercase">Reception Date</span>
-                      <p className="font-medium text-[#434655] mt-0.5">{details.receptionDate ? new Date(details.receptionDate).toLocaleDateString() : '—'}</p>
+                      <p className="font-medium text-[#434655] mt-0.5">{formatRequestDate(details.receptionDate)}</p>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#737686] uppercase">Completed Date</span>
-                      <p className="font-medium text-[#434655] mt-0.5">{details.completedDate ? new Date(details.completedDate).toLocaleDateString() : '—'}</p>
+                      <p className="font-medium text-[#434655] mt-0.5">{formatRequestDate(details.completedDate || details.completionDate)}</p>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#737686] uppercase">Processing Time</span>
@@ -688,44 +720,53 @@ export default function LabReportsView({ addToast }: LabReportsViewProps) {
 
                   {/* Parameters Table */}
                   <div className="space-y-3">
-                    <h3 className="text-xs font-bold text-[#191b23] uppercase tracking-wider">Parameters & Backend Approvals</h3>
+                    <h3 className="text-xs font-bold text-[#191b23] uppercase tracking-wider">Parameters & Backend Data</h3>
                     <div className="border border-[#c3c6d7] rounded-lg overflow-hidden">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr className="bg-gray-50 border-b border-[#c3c6d7] text-[#737686] font-bold">
                             <th className="px-4 py-2.5">Parameter Name</th>
                             <th className="px-4 py-2.5 text-center">Unit</th>
-                            <th className="px-4 py-2.5 text-center">Accepted Range (Min - Max)</th>
+                            <th className="px-4 py-2.5 text-center">Accepted Range</th>
                             <th className="px-4 py-2.5 text-right">Measured Result</th>
-                            <th className="px-4 py-2.5 text-center">Approval State</th>
+                            <th className="px-4 py-2.5 text-center">Status</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#c3c6d7]/30">
-                          {details.parameters && details.parameters.map((p) => (
-                            <tr key={p.parameterId} className="hover:bg-gray-50/50">
-                              <td className="px-4 py-2.5 font-bold text-[#191b23]">{p.parameterName}</td>
-                              <td className="px-4 py-2.5 text-center font-mono text-gray-500">{p.unit || '—'}</td>
-                              <td className="px-4 py-2.5 text-center font-mono text-gray-600 bg-gray-50/50">
-                                {p.minimumValue} — {p.maximumValue} {p.unit}
-                              </td>
-                              <td className="px-4 py-2.5 text-right font-mono font-bold text-[#004ac6]">
-                                {p.resultValue !== null && p.resultValue !== undefined ? `${p.resultValue} ${p.unit}` : '—'}
-                              </td>
-                              <td className="px-4 py-2.5 text-center">
-                                <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
-                                  p.isApproved ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                }`}>
-                                  {p.isApproved ? 'Approved' : 'Rejected'}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
+                          {details.parameters && details.parameters.map((p, idx) => {
+                            const paramResult = p.result !== undefined && p.result !== null ? p.result : (p.resultValue !== null && p.resultValue !== undefined ? `${p.resultValue}` : '—');
+                            const paramRange = p.referenceRange || (p.minimumValue !== undefined && p.maximumValue !== undefined ? `${p.minimumValue} — ${p.maximumValue}` : '—');
+                            const paramStatus = p.status || (p.isApproved ? 'Approved' : 'Rejected');
+                            return (
+                              <tr key={p.parameterId ?? idx} className="hover:bg-gray-50/50">
+                                <td className="px-4 py-2.5 font-bold text-[#191b23]">{p.parameterName}</td>
+                                <td className="px-4 py-2.5 text-center font-mono text-gray-500">{p.unit || '—'}</td>
+                                <td className="px-4 py-2.5 text-center font-mono text-gray-600 bg-gray-50/50">
+                                  {paramRange}
+                                </td>
+                                <td className="px-4 py-2.5 text-right font-mono font-bold text-[#004ac6]">
+                                  {paramResult} {p.unit || ''}
+                                </td>
+                                <td className="px-4 py-2.5 text-center">
+                                  <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                                    String(paramStatus).toLowerCase() === 'valid' || String(paramStatus).toLowerCase() === 'approved' || String(paramStatus).toLowerCase() === 'conforms'
+                                      ? 'bg-green-100 text-green-800'
+                                      : 'bg-red-100 text-red-800'
+                                  }`}>
+                                    {paramStatus}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
                   </div>
                 </div>
-              ) : (
+              );
+            })()
+          ) : (
                 <div className="py-12 text-center text-xs text-red-600">Failed to load report details.</div>
               )}
             </div>
@@ -739,20 +780,23 @@ export default function LabReportsView({ addToast }: LabReportsViewProps) {
                 >
                   Close
                 </button>
-                {details && (
-                  <button
-                    disabled={downloadingId === details.requestId}
-                    onClick={() => handleDownloadCertificate(details.requestId)}
-                    className="px-4 py-2 bg-[#004ac6] hover:bg-[#2563eb] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    {downloadingId === details.requestId ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <FileText className="w-4 h-4" />
-                    )}
-                    <span>Download Certificate (PDF)</span>
-                  </button>
-                )}
+                {details && (() => {
+                  const footerReqNo = details.requestNumber || details.requestId || viewingRequestId;
+                  return (
+                    <button
+                      disabled={downloadingId === footerReqNo}
+                      onClick={() => handleDownloadCertificate(footerReqNo)}
+                      className="px-4 py-2 bg-[#004ac6] hover:bg-[#2563eb] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      {downloadingId === footerReqNo ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <FileText className="w-4 h-4" />
+                      )}
+                      <span>Download Certificate (PDF)</span>
+                    </button>
+                  );
+                })()}
               </div>
             </div>
           </div>

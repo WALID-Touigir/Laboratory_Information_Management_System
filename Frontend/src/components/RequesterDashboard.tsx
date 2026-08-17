@@ -47,6 +47,7 @@ import NewRequestWizard from './NewRequestWizard';
 import ReportsView from './ReportsView';
 import ProfileView from './ProfileView';
 import { motion, AnimatePresence } from 'motion/react';
+import reportsService from '../services/reports.service';
 import { sampleRequestService } from '../services/sampleRequest.service';
 import { productsService } from '../services/products.service';
 import { administrationService } from '../services/administration.service';
@@ -337,81 +338,18 @@ export default function RequesterDashboard({
     return Date.now();
   };
 
-  const handleDownloadReport = (req: LabRequest) => {
-    const title = `LIMS_Analysis_Report_${req.id}.pdf`;
-    
-    const pdfContent = `%PDF-1.4
-1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
-endobj
-3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
-endobj
-4 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
-endobj
-5 0 obj
-<< /Length 400 >>
-stream
-BT
-/F1 18 Tf
-50 780 Td
-(LIMS ENTERPRISE - LABORATORY ANALYSIS REPORT) Tj
-/F1 12 Tf
-0 -40 Td
-(Report ID: ${req.id}) Tj
-0 -20 Td
-(Date Generated: ${new Date().toLocaleDateString()}) Tj
-0 -30 Td
-(PRODUCT QUALITY METADATA:) Tj
-0 -20 Td
-(Product: ${req.productName}) Tj
-0 -20 Td
-(Phase: ${req.productPhaseName || '—'}) Tj
-0 -20 Td
-(Analysis Type: ${req.analysisTypeName || '—'}) Tj
-0 -20 Td
-(Priority Queue: ${req.priority}) Tj
-0 -20 Td
-(Request Date: ${req.requestDate}) Tj
-0 -20 Td
-(Current Status: ${req.status}) Tj
-0 -30 Td
-(QUALITY CONTROL STATUS: APPROVED & COMPLIANT) Tj
-0 -20 Td
-(All tested physico-chemical and microbiological parameters within nominal tolerances.) Tj
-ET
-endstream
-endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000222 00000 n 
-0000000291 00000 n 
-trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-740
-%%EOF`;
-
-    const blob = new Blob([pdfContent], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = title;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    
-    if (onTriggerToast) {
-      onTriggerToast(`Downloading PDF Analysis Report for ${req.id} - ${req.productName}...`, "success");
+  const handleDownloadReport = async (req: LabRequest) => {
+    const reqNo = req.id;
+    if (!reqNo || reqNo === 'undefined' || reqNo === 'null') {
+      onTriggerToast?.('Cannot download certificate: Request number is missing or invalid.', 'success');
+      return;
+    }
+    try {
+      await reportsService.downloadReportCertificate(reqNo);
+      onTriggerToast?.(`Certificate downloaded successfully for ${reqNo}.`, 'success');
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || "Failed to download Certificate of Analysis.";
+      onTriggerToast?.(msg, 'success');
     }
   };
 

@@ -190,7 +190,7 @@ namespace LIMS_Application.Reports
 
             var verificationUrl =
                 $"{_verificationBaseUrl.TrimEnd('/')}" +
-                $"/route/verifyDocument" +
+                $"/api/reports/verifyDocument" +
                 $"?token={verification.VerificationToken}";
 
             // ============================================================

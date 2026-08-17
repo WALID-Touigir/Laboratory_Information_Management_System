@@ -1,4 +1,5 @@
-﻿using LIMS_Application.Reports.DTOs.laboratory;
+﻿using LIMS_Application.Reports.DTOs;
+using LIMS_Application.Reports.DTOs.laboratory;
 using LIMS_Application.Reports.DTOs.requester;
 using LIMS_Application.Reports.Interfaces;
 using LIMS_Domain.Common;
@@ -53,6 +54,15 @@ namespace LIMS_API.Controllers.Common
         public async Task<ActionResult<ReportDetailsDto>> GetRequesterReportById(string requestNumber)
         {
             var result = await _requesterReports.GetReportByIdAsync(requestNumber);
+
+            return HandleResult(result);
+        }
+
+        [HttpGet("verifyDocument")]
+        [AllowAnonymous] 
+        public async Task<ActionResult<VerificationDto>> VerifyReport([FromQuery]string token)
+        {
+            var result = await _requesterReports.VerifyReport(token);
 
             return HandleResult(result);
         }

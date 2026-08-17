@@ -199,14 +199,14 @@ function AppContent() {
 
   const handleUpdateStatus = async (id: string, newStatus: any) => {
     try {
-      const updated = await sampleRequestService.updateStatus(id, newStatus);
+      const updated = await sampleRequestService.update(id, { status: newStatus } as any);
       const latestRequests = await sampleRequestService.getAll();
       setRequests(latestRequests);
       // Update the drawer display reference
       if (selectedRequest && selectedRequest.id === id) {
         setSelectedRequest(updated);
       }
-      triggerToast(`Sample ${id} status successfully altered to: ${newStatus}`, "success");
+      triggerToast(`Sample ${id} status successfully updated to: ${newStatus}`, "success");
     } catch (e) {
       triggerToast(`Failed to update status for sample ${id}.`, "info");
     }
@@ -214,12 +214,14 @@ function AppContent() {
 
   const handleUpdateMultipleStatuses = async (ids: string[], newStatus: any) => {
     try {
-      await sampleRequestService.bulkUpdateStatus(ids, newStatus);
+      for (const id of ids) {
+        await sampleRequestService.update(id, { status: newStatus } as any);
+      }
       const latestRequests = await sampleRequestService.getAll();
       setRequests(latestRequests);
-      triggerToast(`Bulk altered ${ids.length} sample statuses to: ${newStatus}`, "success");
+      triggerToast(`Bulk updated ${ids.length} sample statuses to: ${newStatus}`, "success");
     } catch (e) {
-      triggerToast("Failed bulk state alterations.", "info");
+      triggerToast("Failed bulk state updates.", "info");
     }
   };
 

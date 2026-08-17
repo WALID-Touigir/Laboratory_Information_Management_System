@@ -11,7 +11,7 @@ namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/enter-results")]
-    [Authorize(Roles = "laboratory")]
+    [Authorize(Roles = "Laboratory")]
 
     public class EnterResultsController : BaseApiController
     {

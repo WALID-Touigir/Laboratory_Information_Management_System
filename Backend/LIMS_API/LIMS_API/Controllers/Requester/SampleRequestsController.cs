@@ -57,7 +57,7 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpPost]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Requester")]
 
         public async Task<ActionResult<SampleRequestDto>> Create([FromBody] CreateSampleRequest request)
         {
@@ -74,7 +74,7 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpPut("{requestNumber}")]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Requester")]
 
         public async Task<ActionResult<SampleRequestDto>> Update(string requestNumber,[FromBody] UpdateSampleRequest request)
         {
@@ -86,7 +86,7 @@ namespace LIMS_API.Controllers
         //==================================================
 
         [HttpDelete("{requestNumber}")]
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Roles = "Requester")]
 
         public async Task<IActionResult> Delete(string requestNumber)
         {

@@ -13,12 +13,14 @@ namespace LIMS_Application.Users
         private readonly IUserRepository _repository;
         private readonly IDatabaseContext _dbContext;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly ICurrentUserService _currentUser;
 
-        public UserService(IUserRepository repository, IDatabaseContext databaseContext, IPasswordHasher passwordHasher)
+        public UserService(IUserRepository repository, IDatabaseContext databaseContext, IPasswordHasher passwordHasher, ICurrentUserService currentUserService)
         {
             _repository = repository;
             _dbContext = databaseContext;
             _passwordHasher = passwordHasher;
+            _currentUser = currentUserService;
         }
 
         public async Task<Result<List<UserDto>>> GetAll()
@@ -30,7 +32,7 @@ namespace LIMS_Application.Users
 
         public async Task<Result<UserDto>> GetByPublicID(string publicID)
         {
-           
+
             var user = await _repository.GetByPublicIdAsync(publicID);
 
             if (user == null)
@@ -57,7 +59,7 @@ namespace LIMS_Application.Users
 
             var savingResult = await _dbContext.SaveChangesAsync();
 
-            if(savingResult.IsFailure)
+            if (savingResult.IsFailure)
                 return Result<UserDto>.Failure(savingResult.Error!, savingResult.Reason);
 
 
@@ -79,7 +81,7 @@ namespace LIMS_Application.Users
             };
         }
 
-       
+
         public async Task<Result<UserDto>> Update(UpdateUserDto user)
         {
 
@@ -113,7 +115,7 @@ namespace LIMS_Application.Users
 
             var result = user.Delete();
 
-            if(result.IsFailure)
+            if (result.IsFailure)
                 return Result.Failure(result.Error!, result.Reason);
 
             _repository.Delete(user);
@@ -126,32 +128,39 @@ namespace LIMS_Application.Users
             return Result.Success();
         }
 
-        public async Task<Result<UserDto>> UpdateProfileAsync(string publicId, UpdateProfileRequest request)
+        public async Task<Result<UserDto>> UpdateProfileAsync(UpdateProfileRequest request)
         {
 
+            var currentUser = await _currentUser.GetCurrentUserAsync();
 
-            var user = await _repository.GetByPublicIdAsync(publicId);
 
-            if (user == null)
+            if (currentUser == null)
                 return Result<UserDto>.Failure("No User Exist with this Id.", Result.FailedReasonEnum.NotFound);
 
+            if ((currentUser.Email != request.Email) && !string.IsNullOrEmpty(request.Email))
+            {
+                Result result = currentUser.ChangeEmail(request.Email);
+                if (result.IsFailure)
+                    return Result<UserDto>.Failure(result.Error!, result.Reason);
+            }
 
-            Result result = user.ChangeEmail(user.Email);
-            if (result.IsFailure)
-                return Result<UserDto>.Failure(result.Error!, result.Reason);
+            if (currentUser.FullName != request.FullName && !string.IsNullOrEmpty(request.FullName))
+            {
+                var result = currentUser.Rename(request.FullName);
+                if (result.IsFailure)
+                    return Result<UserDto>.Failure(result.Error!, result.Reason);
+                
+            }
+            
+            if (currentUser.Department != request.Department && !string.IsNullOrEmpty(request.Department))
+            {
+                var result = currentUser.ChangeDepartment(request.Department);
+                if (result.IsFailure)
+                    return Result<UserDto>.Failure(result.Error!, result.Reason);
 
+            }
 
-            result = user.Rename(user.FullName);
-            if (result.IsFailure)
-                return Result<UserDto>.Failure(result.Error!, result.Reason);
-
-
-            result = user.ChangeDepartment(user.Department);
-            if (result.IsFailure)
-                return Result<UserDto>.Failure(result.Error!, result.Reason);
-
-
-            _repository.Update(user);
+            _repository.Update(currentUser);
 
             var savingResult = await _dbContext.SaveChangesAsync();
 
@@ -159,8 +168,7 @@ namespace LIMS_Application.Users
                 return Result<UserDto>.Failure(savingResult.Error!, savingResult.Reason);
 
 
-            return Result<UserDto>.Success(ConvertingFromUserToUserDto(user));
+            return Result<UserDto>.Success(ConvertingFromUserToUserDto(currentUser));
         }
-
     }
 }

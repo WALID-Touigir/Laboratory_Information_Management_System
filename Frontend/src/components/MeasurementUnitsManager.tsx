@@ -46,6 +46,7 @@ export default function MeasurementUnitsManager({
   // Form States
   const [formName, setFormName] = useState('');
   const [formSymbol, setFormSymbol] = useState('');
+  const [formDescription, setFormDescription] = useState('');
   const [formError, setFormError] = useState('');
 
   // Handle Sorting Toggle
@@ -108,6 +109,7 @@ export default function MeasurementUnitsManager({
   const resetForm = () => {
     setFormName('');
     setFormSymbol('');
+    setFormDescription('');
     setFormError('');
   };
 
@@ -139,7 +141,8 @@ export default function MeasurementUnitsManager({
     try {
       const payload = {
         name: formName.trim(),
-        symbol: formSymbol.trim()
+        symbol: formSymbol.trim(),
+        description: formDescription.trim()
       };
       await administrationService.createMeasurementUnit(payload);
       addAuditLog('Created Measurement Unit', `Unit: ${payload.symbol} (${payload.name})`);
@@ -159,6 +162,7 @@ export default function MeasurementUnitsManager({
     setEditItem(item);
     setFormName(item.name || '');
     setFormSymbol(item.symbol || '');
+    setFormDescription(item.description || '');
   };
 
   // Form Submit: Edit
@@ -183,7 +187,8 @@ export default function MeasurementUnitsManager({
     try {
       const payload = {
         name: formName.trim(),
-        symbol: formSymbol.trim()
+        symbol: formSymbol.trim(),
+        description: formDescription.trim()
       };
       await administrationService.updateMeasurementUnit(editItem!.id, payload);
       addAuditLog('Altered Measurement Unit Specs', `Unit: ${payload.symbol}`);
@@ -469,6 +474,19 @@ export default function MeasurementUnitsManager({
                     className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-[#2563eb]"
                   />
                 </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-[#434655] uppercase tracking-wider block">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder="e.g. Concentration measurement scale"
+                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-[#2563eb]"
+                  />
+                </div>
               </div>
 
               <div className="px-5 py-3.5 bg-gray-50 border-t border-gray-150 flex justify-end gap-2">
@@ -540,6 +558,19 @@ export default function MeasurementUnitsManager({
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="e.g. Colony Forming Units per Gram"
+                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-[#2563eb]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-[#434655] uppercase tracking-wider block">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder="e.g. Microbiological count unit"
                     className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-[#2563eb]"
                   />
                 </div>

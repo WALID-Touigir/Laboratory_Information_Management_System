@@ -56,7 +56,9 @@ namespace LIMS_Application.Sample__Request
 
             var isAdmin = user.Role == enUserRole.Administrator;
             var isRequester = request.RequesterId == user.Id;
-            var isLaboratory = request.LaboratoryId == user.Id;
+
+            // its null if its not assigned yet to a laboratory, therefore All Analysts are allowed to get it.
+            var isLaboratory = request.LaboratoryId == null ? true : request.LaboratoryId == user.Id;
 
             if (!isAdmin && !isRequester && !isLaboratory)
             {

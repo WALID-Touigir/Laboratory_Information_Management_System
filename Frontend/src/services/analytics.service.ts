@@ -84,75 +84,8 @@ export interface DashboardAnalyticsData {
 
 export class AnalyticsService {
   async getRequesterDashboard(): Promise<RequesterDashboardData> {
-    try {
-      const response = await axiosInstance.get<RequesterDashboardData>(API_ENDPOINTS.DASHBOARD.REQUESTER);
-      if (response && response.data) {
-        return response.data;
-      }
-    } catch (err) {
-      console.warn("API GET /api/dashboard/requester failed, returning contract default:", err);
-    }
-    return {
-      kpis: {
-        pendingReception: 8,
-        received: 5,
-        inProgress: 4,
-        completed: 31,
-        rejected: 1
-      },
-      recentRequests: [
-        {
-          id: "RQ-2026-1001",
-          productName: "Whole Milk",
-          productPhase: "Reception",
-          batchNumber: "BATCH-001",
-          analysisType: "Physico-Chemical Analysis",
-          priority: "High",
-          status: "In Progress",
-          requestDate: "2026-07-20T14:17:02Z"
-        },
-        {
-          id: "RQ-2026-1002",
-          productName: "Cheddar Cheese",
-          productPhase: "Fermentation",
-          batchNumber: "BATCH-002",
-          analysisType: "Microbiological Profile",
-          priority: "High",
-          status: "In Progress",
-          requestDate: "2026-07-21T09:30:00Z"
-        },
-        {
-          id: "RQ-2026-1003",
-          productName: "Butter - Salted",
-          productPhase: "Packaging",
-          batchNumber: "BATCH-003",
-          analysisType: "Fat & Protein Content",
-          priority: "Normal",
-          status: "Completed",
-          requestDate: "2026-07-19T11:00:00Z"
-        },
-        {
-          id: "RQ-2026-1004",
-          productName: "Skimmed Milk Powder",
-          productPhase: "Drying",
-          batchNumber: "BATCH-004",
-          analysisType: "Moisture Analysis",
-          priority: "Low",
-          status: "Completed",
-          requestDate: "2026-07-18T16:45:00Z"
-        },
-        {
-          id: "RQ-2026-1005",
-          productName: "Greek Yogurt",
-          productPhase: "Incubation",
-          batchNumber: "BATCH-005",
-          analysisType: "Acidity Analysis",
-          priority: "High",
-          status: "Pending Reception",
-          requestDate: "2026-07-22T08:15:00Z"
-        }
-      ]
-    };
+    const response = await axiosInstance.get<RequesterDashboardData>(API_ENDPOINTS.DASHBOARD.REQUESTER);
+    return response.data;
   }
 
   async getLaboratoryDashboard(params?: {
@@ -169,11 +102,6 @@ export class AnalyticsService {
 
   async getAdminDashboard(): Promise<AdminDashboardData> {
     const response = await axiosInstance.get<AdminDashboardData>(API_ENDPOINTS.DASHBOARD.ADMIN);
-    return response.data;
-  }
-
-  async getDashboardAnalytics(): Promise<DashboardAnalyticsData> {
-    const response = await axiosInstance.get<DashboardAnalyticsData>(API_ENDPOINTS.DASHBOARD.ANALYTICS);
     return response.data;
   }
 }

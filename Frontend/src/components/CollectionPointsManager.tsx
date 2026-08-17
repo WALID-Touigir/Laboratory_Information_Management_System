@@ -45,7 +45,7 @@ export default function CollectionPointsManager({
 
   // Form States
   const [formName, setFormName] = useState('');
-  const [formCode, setFormCode] = useState('');
+  const [formIsActive, setFormIsActive] = useState<boolean>(true);
   const [formError, setFormError] = useState('');
 
   // Handle Sorting Toggle
@@ -76,23 +76,22 @@ export default function CollectionPointsManager({
     .filter(cp => {
       const query = search.toLowerCase();
       const name = cp.name || '';
-      const code = cp.code || '';
-      return name.toLowerCase().includes(query) || code.toLowerCase().includes(query);
+      return name.toLowerCase().includes(query);
     })
     .sort((a, b) => {
-      let valA = '';
-      let valB = '';
+      let valA: any = '';
+      let valB: any = '';
 
       if (sortField === 'name') {
         valA = a.name || '';
         valB = b.name || '';
-      } else if (sortField === 'code') {
-        valA = a.code || '';
-        valB = b.code || '';
+      } else if (sortField === 'isActive') {
+        valA = a.isActive !== false ? 1 : 0;
+        valB = b.isActive !== false ? 1 : 0;
       }
 
-      if (valA.toString().toLowerCase() < valB.toString().toLowerCase()) return sortDir === 'asc' ? -1 : 1;
-      if (valA.toString().toLowerCase() > valB.toString().toLowerCase()) return sortDir === 'asc' ? 1 : -1;
+      if (valA < valB) return sortDir === 'asc' ? -1 : 1;
+      if (valA > valB) return sortDir === 'asc' ? 1 : -1;
       return 0;
     });
 
@@ -107,7 +106,7 @@ export default function CollectionPointsManager({
   // Form Reset
   const resetForm = () => {
     setFormName('');
-    setFormCode('');
+    setFormIsActive(true);
     setFormError('');
   };
 
@@ -122,28 +121,27 @@ export default function CollectionPointsManager({
     e.preventDefault();
     setFormError('');
 
-    if (!formName.trim() || !formCode.trim()) {
-      setFormError('Both Collection Point Name and Code are required fields.');
+    if (!formName.trim()) {
+      setFormError('Collection Point Name is required.');
       return;
     }
 
     // Duplicate Check
     const exists = collectionPointsList.some(
-      c => c.name.toLowerCase() === formName.trim().toLowerCase() ||
-           c.code.toLowerCase() === formCode.trim().toLowerCase()
+      c => c.name.toLowerCase() === formName.trim().toLowerCase()
     );
     if (exists) {
-      setFormError(`Conflict: A collection point with Name or Code is already registered.`);
+      setFormError(`Conflict: A collection point with name "${formName.trim()}" is already registered.`);
       return;
     }
 
     try {
       const payload = {
         name: formName.trim(),
-        code: formCode.trim().toUpperCase()
+        isActive: formIsActive
       };
       await administrationService.createCollectionPoint(payload);
-      addAuditLog('Created Collection Point', `Point: ${payload.code}`);
+      addAuditLog('Created Collection Point', `Point: ${payload.name}`);
 
       setIsCreateOpen(false);
       resetForm();
@@ -159,7 +157,7 @@ export default function CollectionPointsManager({
     setFormError('');
     setEditItem(item);
     setFormName(item.name || '');
-    setFormCode(item.code || '');
+    setFormIsActive(item.isActive !== false);
   };
 
   // Form Submit: Edit
@@ -167,30 +165,27 @@ export default function CollectionPointsManager({
     e.preventDefault();
     setFormError('');
 
-    if (!formName.trim() || !formCode.trim()) {
-      setFormError('Both Collection Point Name and Code are required fields.');
+    if (!formName.trim()) {
+      setFormError('Collection Point Name is required.');
       return;
     }
 
     // Duplicate Check (excluding itself)
     const exists = collectionPointsList.some(
-      c => c.id !== editItem?.id && (
-        c.name.toLowerCase() === formName.trim().toLowerCase() ||
-        c.code.toLowerCase() === formCode.trim().toLowerCase()
-      )
+      c => c.id !== editItem?.id && c.name.toLowerCase() === formName.trim().toLowerCase()
     );
     if (exists) {
-      setFormError(`Conflict: Another collection point with Name or Code is already registered.`);
+      setFormError(`Conflict: Another collection point with name "${formName.trim()}" is already registered.`);
       return;
     }
 
     try {
       const payload = {
         name: formName.trim(),
-        code: formCode.trim().toUpperCase()
+        isActive: formIsActive
       };
       await administrationService.updateCollectionPoint(editItem!.id, payload);
-      addAuditLog('Updated Collection Point Specs', `Point: ${payload.code}`);
+      addAuditLog('Updated Collection Point Specs', `Point: ${payload.name}`);
 
       setEditItem(null);
       resetForm();
@@ -279,9 +274,9 @@ export default function CollectionPointsManager({
                       <ArrowUpDown className="w-3 h-3 text-[#737686]" />
                     </div>
                   </th>
-                  <th className="px-5 py-3 cursor-pointer select-none hover:bg-indigo-50/50 transition-colors" onClick={() => handleSort('code')}>
+                  <th className="px-5 py-3 cursor-pointer select-none hover:bg-indigo-50/50 transition-colors" onClick={() => handleSort('isActive')}>
                     <div className="flex items-center gap-1">
-                      <span>Collection Point Code</span>
+                      <span>Status</span>
                       <ArrowUpDown className="w-3 h-3 text-[#737686]" />
                     </div>
                   </th>
@@ -290,13 +285,18 @@ export default function CollectionPointsManager({
               </thead>
               <tbody className="divide-y divide-[#c3c6d7]/20 text-xs text-[#434655] font-medium bg-white animate-in fade-in duration-200">
                 {paginatedCollectionPoints.map((cp) => {
+                  const isActive = cp.isActive !== false;
                   return (
                     <tr key={cp.id} className="hover:bg-gray-50/80 transition-colors">
                       <td className="px-5 py-3.5">
                         <div className="font-bold text-[#191b23] text-sm">{cp.name}</div>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-[#004ac6] font-bold">
-                        {cp.code}
+                      <td className="px-5 py-3.5">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          isActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200'
+                        }`}>
+                          {isActive ? 'Active' : 'Inactive'}
+                        </span>
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex justify-end gap-1.5">
@@ -403,9 +403,13 @@ export default function CollectionPointsManager({
 
               <div>
                 <span className="text-[10px] text-[#737686] font-bold uppercase tracking-wider block mb-1">
-                  Collection Point Code
+                  Status
                 </span>
-                <p className="text-[#004ac6] font-mono font-bold text-sm">{viewItem.code}</p>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  viewItem.isActive !== false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200'
+                }`}>
+                  {viewItem.isActive !== false ? 'Active' : 'Inactive'}
+                </span>
               </div>
             </div>
 
@@ -460,18 +464,16 @@ export default function CollectionPointsManager({
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase tracking-wider block">
-                    Collection Point Code *
+                <div className="pt-2">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={formIsActive}
+                      onChange={(e) => setFormIsActive(e.target.checked)}
+                      className="w-4 h-4 rounded text-[#2563eb] border-[#c3c6d7] focus:ring-[#2563eb]"
+                    />
+                    <span className="text-xs font-bold text-[#191b23]">Is Active</span>
                   </label>
-                  <input
-                    required
-                    type="text"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
-                    placeholder="e.g. SIVB"
-                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-[#2563eb]"
-                  />
                 </div>
               </div>
 
@@ -534,18 +536,16 @@ export default function CollectionPointsManager({
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-[#434655] uppercase tracking-wider block">
-                    Collection Point Code *
+                <div className="pt-2">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={formIsActive}
+                      onChange={(e) => setFormIsActive(e.target.checked)}
+                      className="w-4 h-4 rounded text-[#2563eb] border-[#c3c6d7] focus:ring-[#2563eb]"
+                    />
+                    <span className="text-xs font-bold text-[#191b23]">Is Active</span>
                   </label>
-                  <input
-                    required
-                    type="text"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
-                    placeholder="e.g. CLST"
-                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-[#2563eb]"
-                  />
                 </div>
               </div>
 

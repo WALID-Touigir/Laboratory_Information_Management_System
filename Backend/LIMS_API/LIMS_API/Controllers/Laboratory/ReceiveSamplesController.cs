@@ -9,7 +9,7 @@ namespace LIMS_API.Controllers.Laboratory
 {
     [ApiController]
     [Route("api/laboratory/receive-samples")]
-    [Authorize(Roles = "laboratory")]
+    [Authorize(Roles = "Laboratory")]
 
     public class ReceiveSamplesController : BaseApiController
     {
@@ -37,7 +37,7 @@ namespace LIMS_API.Controllers.Laboratory
         // POST api/laboratory/receive-samples/{requestId}
         //==========================================================
 
-        [HttpPost("{requestId}")]
+        [HttpPost("{requestNumber}")]
         public async Task<ActionResult<OperationResultDto>> ProcessSample(string requestNumber , [FromBody] ReceiveSampleActionRequestDto request)
         {
             var result = await _receiveSampleService.ProcessSampleAsync(requestNumber, request);

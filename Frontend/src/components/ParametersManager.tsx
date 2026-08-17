@@ -74,11 +74,12 @@ export default function ParametersManager({
       const query = search.toLowerCase();
       const parentAt = analysisTypesList.find(at => Number(at.id) === Number(param.analysisTypeId));
       const atName = parentAt ? parentAt.name : '';
+      const unitVal = param.measurementUnit || param.unit || '';
 
       const matchesSearch =
         param.name.toLowerCase().includes(query) ||
         atName.toLowerCase().includes(query) ||
-        (param.unit && param.unit.toLowerCase().includes(query));
+        unitVal.toLowerCase().includes(query);
 
       const matchesType = analysisTypeFilter === 'all' || Number(param.analysisTypeId) === Number(analysisTypeFilter);
 
@@ -93,6 +94,9 @@ export default function ParametersManager({
         const atB = analysisTypesList.find(at => Number(at.id) === Number(b.analysisTypeId));
         valA = atA ? atA.name : '';
         valB = atB ? atB.name : '';
+      } else if (sortField === 'unit') {
+        valA = a.measurementUnit || a.unit || '';
+        valB = b.measurementUnit || b.unit || '';
       }
 
       // Handle undefined/null gracefully
@@ -150,8 +154,11 @@ export default function ParametersManager({
       const payload: any = {
         name: formName.trim(),
         analysisTypeId: Number(formAnalysisTypeId),
+        measurementUnit: formUnit,
         unit: formUnit,
+        minimumValue: formMinVal === '' ? 0 : Number(formMinVal),
         minVal: formMinVal === '' ? 0 : Number(formMinVal),
+        maximumValue: formMaxVal === '' ? 100 : Number(formMaxVal),
         maxVal: formMaxVal === '' ? 100 : Number(formMaxVal),
         displayOrder: Number(formDisplayOrder)
       };
@@ -191,8 +198,11 @@ export default function ParametersManager({
       const payload: any = {
         name: formName.trim(),
         analysisTypeId: Number(formAnalysisTypeId),
+        measurementUnit: formUnit,
         unit: formUnit,
+        minimumValue: formMinVal === '' ? 0 : Number(formMinVal),
         minVal: formMinVal === '' ? 0 : Number(formMinVal),
+        maximumValue: formMaxVal === '' ? 100 : Number(formMaxVal),
         maxVal: formMaxVal === '' ? 100 : Number(formMaxVal),
         displayOrder: Number(formDisplayOrder)
       };
@@ -238,9 +248,9 @@ export default function ParametersManager({
     setEditItem(p);
     setFormAnalysisTypeId(p.analysisTypeId);
     setFormName(p.name);
-    setFormUnit(p.unit || '%');
-    setFormMinVal(p.minVal);
-    setFormMaxVal(p.maxVal);
+    setFormUnit(p.measurementUnit || p.unit || '%');
+    setFormMinVal(p.minimumValue !== undefined ? p.minimumValue : p.minVal);
+    setFormMaxVal(p.maximumValue !== undefined ? p.maximumValue : p.maxVal);
     setFormDisplayOrder(p.displayOrder || 1);
     setFormError('');
   };
@@ -370,13 +380,13 @@ export default function ParametersManager({
                         )}
                       </td>
                       <td className="px-5 py-3.5 font-mono text-[11px] text-[#191b23]">
-                        {param.unit}
+                        {param.measurementUnit || param.unit}
                       </td>
                       <td className="px-5 py-3.5 text-center font-mono font-bold text-gray-600">
-                        {param.minVal}
+                        {param.minimumValue !== undefined ? param.minimumValue : param.minVal}
                       </td>
                       <td className="px-5 py-3.5 text-center font-mono font-bold text-gray-600">
-                        {param.maxVal}
+                        {param.maximumValue !== undefined ? param.maximumValue : param.maxVal}
                       </td>
                       <td className="px-5 py-3.5 text-center">
                         <span className="font-mono bg-gray-100 text-[#191b23] font-bold px-2 py-0.5 rounded text-[10px]">

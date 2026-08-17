@@ -76,9 +76,7 @@ namespace LIMS_API.Controllers.Authentication
         [Authorize]
         public async Task<ActionResult<UserDto>> UpdateProfile(UpdateProfileRequest request)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            var result = await _userService.UpdateProfileAsync(userId, request);
+            var result = await _userService.UpdateProfileAsync(request);
 
             return HandleResult(result);
 

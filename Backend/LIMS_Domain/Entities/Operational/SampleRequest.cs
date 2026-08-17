@@ -151,7 +151,7 @@ namespace LIMS_Domain.Entities.Operational
             return Result.Success();
         }
 
-        public Result RejectSample(string? observation, int laboratoryId)
+        public Result RejectSample(string observation, int laboratoryId, int analystId)
         {
             if (Status != enRequestStatus.PendingReception)
             {
@@ -163,11 +163,17 @@ namespace LIMS_Domain.Entities.Operational
                 return Result.Failure("Invalid Request Number.", Result.FailedReasonEnum.BusinnessLogic);
             }
 
+            if (string.IsNullOrEmpty(observation))
+            {
+                return Result.Failure("Rejection Reason is required.", Result.FailedReasonEnum.Validation);
+            }
+
             Status = enRequestStatus.Rejected;
             RejectionReason = observation;
             CompletionDate = DateTime.UtcNow;
             LaboratoryId = laboratoryId;
-
+            AnalystId = analystId;
+            ReceptionDate = DateTime.UtcNow;
 
 
 
@@ -190,7 +196,7 @@ namespace LIMS_Domain.Entities.Operational
         }
         public Result KeepAsReceived()
         {
-            if (Status != enRequestStatus.InProgress || Status != enRequestStatus.Received)
+            if (Status != enRequestStatus.InProgress && Status != enRequestStatus.Received)
                 return Result.Failure("Sample Request Status Cannot Be Updated As Received.", Result.FailedReasonEnum.BusinnessLogic);
 
 
@@ -203,7 +209,7 @@ namespace LIMS_Domain.Entities.Operational
         public Result MarkInProgress(int analystId)
         {
 
-            if (Status != enRequestStatus.InProgress || Status != enRequestStatus.Received)
+            if (Status != enRequestStatus.InProgress && Status != enRequestStatus.Received)
                 return Result.Failure("Sample Request Status Cannot Be Updated As InProgress.", Result.FailedReasonEnum.BusinnessLogic);
 
             AssignAnalyst(analystId);

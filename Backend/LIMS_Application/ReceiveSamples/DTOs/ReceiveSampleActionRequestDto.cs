@@ -10,6 +10,6 @@ namespace LIMS_Application.ReceiveSamples.DTOs
     {
         // Receive or Reject
         public enRequestStatus Status { get; set; }
-        public string? Observation { get; set; }
+        public string Observation { get; set; }
     }
 }

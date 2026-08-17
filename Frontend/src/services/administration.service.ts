@@ -8,9 +8,9 @@ import {
   AnalysisType,
   AnalysisParameter,
   Laboratory,
-  Equipment,
   MeasurementUnit,
-  CollectionPoint
+  CollectionPoint,
+  ApiResult
 } from '../types';
 
 export class AdministrationService {
@@ -39,8 +39,29 @@ export class AdministrationService {
 
   // Users CRUD
   async getUsers(): Promise<LimsUser[]> {
-    const response = await axiosInstance.get<LimsUser[]>(API_ENDPOINTS.ADMINISTRATION.USERS.GET_ALL);
-    return response.data;
+    try {
+      const response = await axiosInstance.get<ApiResult<LimsUser[]> | LimsUser[]>(API_ENDPOINTS.ADMINISTRATION.USERS.GET_ALL);
+      const data = response.data;
+      if (data && typeof data === 'object') {
+        if ('value' in data && Array.isArray((data as any).value)) {
+          return (data as any).value;
+        }
+        if ('isSuccess' in data && data.isSuccess && Array.isArray((data as any).value)) {
+          return (data as any).value;
+        }
+        // If data has data property (nested wrapper)
+        if ('data' in data && Array.isArray((data as any).data)) {
+          return (data as any).data;
+        }
+      }
+      if (Array.isArray(data)) {
+        return data;
+      }
+      return [];
+    } catch (err) {
+      console.error('Failed to fetch users:', err);
+      return [];
+    }
   }
   async createUser(user: Omit<LimsUser, 'id'>): Promise<LimsUser> {
     const response = await axiosInstance.post<LimsUser>(API_ENDPOINTS.ADMINISTRATION.USERS.CREATE, user);
@@ -139,22 +160,7 @@ export class AdministrationService {
     await axiosInstance.delete(API_ENDPOINTS.ADMINISTRATION.LABORATORIES.DELETE(id));
   }
 
-  // Equipment CRUD
-  async getEquipment(): Promise<Equipment[]> {
-    const response = await axiosInstance.get<Equipment[]>(API_ENDPOINTS.ADMINISTRATION.EQUIPMENT.GET_ALL);
-    return response.data;
-  }
-  async createEquipment(eq: Omit<Equipment, 'id'>): Promise<Equipment> {
-    const response = await axiosInstance.post<Equipment>(API_ENDPOINTS.ADMINISTRATION.EQUIPMENT.CREATE, eq);
-    return response.data;
-  }
-  async updateEquipment(id: number, eq: Partial<Equipment>): Promise<Equipment> {
-    const response = await axiosInstance.put<Equipment>(API_ENDPOINTS.ADMINISTRATION.EQUIPMENT.UPDATE(id), eq);
-    return response.data;
-  }
-  async deleteEquipment(id: number): Promise<void> {
-    await axiosInstance.delete(API_ENDPOINTS.ADMINISTRATION.EQUIPMENT.DELETE(id));
-  }
+
 
   // Measurement Units CRUD
   async getMeasurementUnits(): Promise<MeasurementUnit[]> {

@@ -55,11 +55,11 @@ export default function AnalysisTypesManager({
 
   // Form States
   const [formName, setFormName] = useState('');
-  const [formMethod, setFormMethod] = useState('');
   const [formDesc, setFormDesc] = useState('');
   const [formUnit, setFormUnit] = useState('%');
   const [formTarget, setFormTarget] = useState('');
   const [formPhaseIds, setFormPhaseIds] = useState<string[]>([]);
+  const [formParameterIds, setFormParameterIds] = useState<number[]>([]);
   const [formError, setFormError] = useState('');
 
   const handleSort = (field: string) => {
@@ -143,16 +143,16 @@ export default function AnalysisTypesManager({
     try {
       const payload: any = {
         name: formName.trim(),
-        methodology: formMethod.trim() || 'Visual Inspection',
         description: formDesc.trim(),
         unit: formUnit,
         target: formTarget.trim() || 'Complies',
         phaseIds: formPhaseIds,
+        parameterIds: formParameterIds.map(Number),
         createdAt: new Date().toISOString().split('T')[0]
       };
 
       await administrationService.createAnalysisType(payload as any);
-      addAuditLog('Created Analysis Protocol', `Protocol: ${payload.name} (${payload.methodology})`);
+      addAuditLog('Created Analysis Protocol', `Protocol: ${payload.name}`);
       await fetchAnalysisTypesAndPhases();
       setIsCreateOpen(false);
       resetForm();
@@ -179,7 +179,10 @@ export default function AnalysisTypesManager({
       const payload: any = {
         name: formName.trim(),
         description: formDesc.trim(),
-        phaseIds: formPhaseIds
+        unit: formUnit,
+        target: formTarget.trim() || 'Complies',
+        phaseIds: formPhaseIds,
+        parameterIds: formParameterIds.map(Number)
       };
 
       await administrationService.updateAnalysisType(Number(editItem.id) || editItem.id, payload as any);
@@ -207,12 +210,20 @@ export default function AnalysisTypesManager({
 
   const resetForm = () => {
     setFormName('');
-    setFormMethod('');
     setFormDesc('');
     setFormUnit('%');
     setFormTarget('');
     setFormPhaseIds([]);
+    setFormParameterIds([]);
     setFormError('');
+  };
+
+  const handleToggleParameter = (paramId: number) => {
+    if (formParameterIds.includes(paramId)) {
+      setFormParameterIds(formParameterIds.filter(id => id !== paramId));
+    } else {
+      setFormParameterIds([...formParameterIds, paramId]);
+    }
   };
 
   const openCreate = () => {
@@ -223,7 +234,6 @@ export default function AnalysisTypesManager({
   const openEdit = (at: any) => {
     setEditItem(at);
     setFormName(at.name);
-    setFormMethod(at.methodology || '');
     setFormDesc(at.description || '');
     setFormUnit(at.unit || '%');
     setFormTarget(at.target || '');
@@ -233,6 +243,12 @@ export default function AnalysisTypesManager({
       .filter(ph => ph.analysisTypeIds && ph.analysisTypeIds.includes(at.id))
       .map(ph => ph.id);
     setFormPhaseIds(associatedPhaseIds);
+
+    const associatedParams = parametersList.filter(
+      p => Number(p.analysisTypeId) === Number(at.id) || (at.parameterIds && at.parameterIds.includes(Number(p.id)))
+    );
+    setFormParameterIds(associatedParams.map(p => Number(p.id)));
+
     setFormError('');
   };
 
@@ -556,7 +572,7 @@ export default function AnalysisTypesManager({
                 {/* Checked phases */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-[#434655] uppercase block">Active Product Manufacturing Phases</label>
-                  <div className="border border-[#c3c6d7] rounded-lg p-3 space-y-2 bg-gray-50/50 max-h-[160px] overflow-y-auto">
+                  <div className="border border-[#c3c6d7] rounded-lg p-3 space-y-2 bg-gray-50/50 max-h-[140px] overflow-y-auto">
                     {phasesList.map((ph) => {
                       const isChecked = formPhaseIds.includes(ph.id);
                       return (
@@ -569,6 +585,29 @@ export default function AnalysisTypesManager({
                           />
                           <span className="text-xs text-[#191b23] font-bold">
                             {ph.productName}: {ph.name}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Associate Existing Parameters */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Associate Existing Analysis Parameters</label>
+                  <div className="border border-[#c3c6d7] rounded-lg p-3 space-y-2 bg-gray-50/50 max-h-[140px] overflow-y-auto">
+                    {parametersList.map((param) => {
+                      const isChecked = formParameterIds.includes(Number(param.id));
+                      return (
+                        <label key={param.id} className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleToggleParameter(Number(param.id))}
+                            className="rounded border-[#c3c6d7] text-[#2563eb] focus:ring-0"
+                          />
+                          <span className="text-xs text-[#191b23] font-bold">
+                            {param.parameterName} ({param.unit || '—'})
                           </span>
                         </label>
                       );
@@ -628,34 +667,20 @@ export default function AnalysisTypesManager({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-[#434655] uppercase block">Methodology Instrument</label>
-                    <input
-                      required
-                      type="text"
-                      value={formMethod}
-                      onChange={(e) => setFormMethod(e.target.value)}
-                      placeholder="e.g. HPLC-UV, ICP-MS"
-                      className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-[#434655] uppercase block">Measurement Unit</label>
-                    <select
-                      value={formUnit}
-                      onChange={(e) => setFormUnit(e.target.value)}
-                      className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
-                    >
-                      <option value="%">%</option>
-                      <option value="cfu/g">cfu/g</option>
-                      <option value="cP">cP</option>
-                      <option value="ppm">ppm</option>
-                      <option value="binary">binary</option>
-                      <option value="°C">°C</option>
-                    </select>
-                  </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Measurement Unit</label>
+                  <select
+                    value={formUnit}
+                    onChange={(e) => setFormUnit(e.target.value)}
+                    className="w-full bg-white border border-[#c3c6d7] rounded-lg px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#2563eb]"
+                  >
+                    <option value="%">%</option>
+                    <option value="cfu/g">cfu/g</option>
+                    <option value="cP">cP</option>
+                    <option value="ppm">ppm</option>
+                    <option value="binary">binary</option>
+                    <option value="°C">°C</option>
+                  </select>
                 </div>
 
                 <div className="space-y-1">
@@ -696,6 +721,29 @@ export default function AnalysisTypesManager({
                           />
                           <span className="text-xs text-[#191b23] font-bold">
                             {ph.productName}: {ph.name}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Associate Existing Parameters */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-[#434655] uppercase block">Associate Existing Analysis Parameters</label>
+                  <div className="border border-[#c3c6d7] rounded-lg p-3 space-y-2 bg-gray-50/50 max-h-[140px] overflow-y-auto">
+                    {parametersList.map((param) => {
+                      const isChecked = formParameterIds.includes(Number(param.id));
+                      return (
+                        <label key={param.id} className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleToggleParameter(Number(param.id))}
+                            className="rounded border-[#c3c6d7] text-[#2563eb] focus:ring-0"
+                          />
+                          <span className="text-xs text-[#191b23] font-bold">
+                            {param.parameterName} ({param.unit || '—'})
                           </span>
                         </label>
                       );

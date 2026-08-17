@@ -18,7 +18,7 @@ namespace LIMS_Application.Users.Interfaces
 
         Task<Result <UserDto>> Update(UpdateUserDto user);
         Task<Result> Delete(string id);
-        Task<Result<UserDto>> UpdateProfileAsync(string publicId, UpdateProfileRequest request);
+        Task<Result<UserDto>> UpdateProfileAsync(UpdateProfileRequest request);
 
     }
 }

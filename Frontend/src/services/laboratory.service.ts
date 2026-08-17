@@ -89,7 +89,8 @@ export interface CompletedAnalysisLookupDto {
 }
 
 export interface CompletedAnalysisItemDto {
-  requestId: string;
+  requestNumber: string;
+  requestId?: string;
   productName: string;
   productPhaseName: string;
   analysisTypeName: string;
@@ -113,24 +114,52 @@ export interface CompletedParameterDto {
   minimumValue: number;
   maximumValue: number;
   resultValue?: number | null;
-  isApproved: boolean;
+  result?: string | number | null;
+  referenceRange?: string;
+  status?: string;
+  isApproved?: boolean;
+}
+
+export interface AnalysisResultDetails {
+  parameterId: number;
+  parameterName: string;
+  unit: string | null;
+  resultValue: number | null;
+  minimumValue: number;
+  maximumValue: number;
+  isValid: boolean;
 }
 
 export interface CompletedAnalysisDetailsDto {
-  requestId: string;
+  requestNumber: string;
+  requesterName: string;
+  priority: string;
+  status: string;
+  requestDate: string;
+
   productName: string;
   productPhaseName: string;
   analysisTypeName: string;
   collectionPointName: string;
+
   laboratoryName: string;
   analystName: string;
-  status: string;
-  requestDate: string;
-  receptionDate: string;
-  completedDate: string;
-  processingTimeHours: number;
-  laboratoryObservation: string;
-  parameters: CompletedParameterDto[];
+
+  receptionDate: string | null;
+  completionDate: string | null;
+  completedDate?: string | null;
+  processingTime: string | null;
+
+  laboratoryObservation: string | null;
+
+  results: AnalysisResultDetails[];
+
+  // Back-compatibility optional fields
+  requestId?: string;
+  reportNumber?: string;
+  resultsSummary?: string;
+  processingTimeHours?: number;
+  parameters?: CompletedParameterDto[];
 }
 
 export class LaboratoryService {
@@ -232,16 +261,20 @@ export class LaboratoryService {
     return response.data;
   }
 
-  async downloadCertificate(id: string): Promise<void> {
+  async downloadCertificate(requestNumber: string): Promise<void> {
+    if (!requestNumber || requestNumber === 'undefined' || requestNumber === 'null') {
+      console.error("[LaboratoryService] Invalid requestNumber provided to downloadCertificate:", requestNumber);
+      throw new Error("Request number is required to download certificate.");
+    }
     const response = await axiosInstance.get(
-      API_ENDPOINTS.LABORATORY.COMPLETED_CERTIFICATE(id),
+      API_ENDPOINTS.LABORATORY.REPORT_CERTIFICATE(requestNumber),
       { responseType: 'blob' }
     );
     const blob = new Blob([response.data], { type: 'application/pdf' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `${id}.pdf`);
+    link.setAttribute('download', `${requestNumber}.pdf`);
     document.body.appendChild(link);
     link.click();
     link.remove();

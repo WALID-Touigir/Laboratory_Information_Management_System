@@ -31,10 +31,9 @@ namespace LIMS_API.Controllers.Dashboards
         }
 
         [HttpGet("laboratory")]
-        [Authorize(Roles = "laboratory")]
+        [Authorize(Roles = "Laboratory")]
 
-        public async Task<ActionResult<LaboratoryDashboardResponse>> GetLaboratoryDashboard(
-            [FromQuery] LaboratoryDashboardRequest request)
+        public async Task<ActionResult<LaboratoryDashboardResponse>> GetLaboratoryDashboard( [FromQuery] LaboratoryDashboardRequest request)
         {
             var result = await _service.GetLaboratoryDashboardAsync(request);
 

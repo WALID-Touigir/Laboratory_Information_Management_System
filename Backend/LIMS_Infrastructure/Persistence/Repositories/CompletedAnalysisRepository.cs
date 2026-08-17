@@ -20,9 +20,10 @@ namespace LIMS_Infrastructure.Persistence.Repositories
             _context = context;
             _dbContext = dbContext;
         }
+
         public async Task<CompletedAnalysisLookupDto> GetCompletedAnalysisLookupsAsync()
         {
-            var productsTask = _context.Products
+            var products = await _context.Products
                 .AsNoTracking()
                 .Select(x => new LookupItemDto
                 {
@@ -32,7 +33,7 @@ namespace LIMS_Infrastructure.Persistence.Repositories
                 .OrderBy(x => x.Name)
                 .ToListAsync();
 
-            var analysisTypesTask = _context.AnalysisTypes
+            var analysisTypes = await _context.AnalysisTypes
                 .AsNoTracking()
                 .Select(x => new LookupItemDto
                 {
@@ -42,7 +43,7 @@ namespace LIMS_Infrastructure.Persistence.Repositories
                 .OrderBy(x => x.Name)
                 .ToListAsync();
 
-            var laboratoriesTask = _context.Laboratories
+            var laboratories = await _context.Laboratories
                 .AsNoTracking()
                 .Select(x => new LookupItemDto
                 {
@@ -51,20 +52,14 @@ namespace LIMS_Infrastructure.Persistence.Repositories
                 })
                 .OrderBy(x => x.Name)
                 .ToListAsync();
-
-            await Task.WhenAll(
-                productsTask,
-                analysisTypesTask,
-                laboratoriesTask);
 
             return new CompletedAnalysisLookupDto
             {
-                Products = await productsTask,
-                AnalysisTypes = await analysisTypesTask,
-                Laboratories = await laboratoriesTask
+                Products = products,
+                AnalysisTypes = analysisTypes,
+                Laboratories = laboratories
             };
         }
-
 
         public async Task<CompletedAnalysesResponseDto> GetCompletedAnalysisAsync(
         int page,

@@ -117,7 +117,7 @@ namespace LIMS_Application.ReceiveSamples
             Result sampleRequestResult;
             if (request.Status == enRequestStatus.Rejected)
             {
-                sampleRequestResult = sampleRequest.RejectSample(request.Observation,user.LaboratoryId.Value); 
+                sampleRequestResult = sampleRequest.RejectSample(request.Observation,user.LaboratoryId.Value, user.Id); 
                 if(sampleRequestResult.IsFailure)
                     return Result<OperationResultDto>.Failure(sampleRequestResult.Error!, sampleRequestResult.Reason);
 
